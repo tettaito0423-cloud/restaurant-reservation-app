@@ -3,7 +3,8 @@ type Props = {
     dates: string[];
     checkin: string;
     checkout: string;
-    setSelectedDate: (date: string) => void;
+    value: string;
+    onChange?: (value: string) => void;
 };
 
 export default function DateSelecter({
@@ -11,7 +12,8 @@ export default function DateSelecter({
     dates,
     checkin,
     checkout,
-    setSelectedDate,
+    value,
+    onChange,
 }: Props) {
     return(
         <div>
@@ -19,16 +21,14 @@ export default function DateSelecter({
                 <div>
                     {dates.map((day) =>
                         <div key = {day}>
-                            <label
-                                onClick = {() =>
-                                    setSelectedDate(day)
-                                }>{day}
-                                <input
-                                    type="radio"
-                                    name = "date"
-                                    defaultChecked = {day === `${new Date(checkin).getMonth() + 1}/${new Date(checkin).getDate()}`}
-                                />
-                            </label>
+                            <label>{day}</label>
+                            <input
+                                type="radio"
+                                name = "date"
+                                value = {value}
+                                checked = {day === `${new Date(checkin).getMonth() + 1}/${new Date(checkin).getDate()}`}
+                                onChange = {(e) => onChange?.(e.target.value)}
+                            />
                         </div>
                     )}
                 </div>

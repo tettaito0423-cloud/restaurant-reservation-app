@@ -44,13 +44,6 @@ export default function ReservationModal({
     const [checkout, setCheckout] = useState(reservation?.checkout ?? "");
     const [dietaryRestrictions, setDietaryRestrictions] = useState(reservation?.dietaryRestrictions ?? "");
     const [comment, setComment] = useState(reservation?.comment ?? "");
-
-    
-
-
-
-
-
     const [selectedDinnerSlots, setSelectedDinnerSlots] = useState<{
         date: string,
         courseType: string,
@@ -58,21 +51,8 @@ export default function ReservationModal({
         isComfirmed: boolean,
         dinnerSlot: string
     }[]>([]);
-    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null, isComfirmed: boolean, dinnerSlot: string) => {
-        setSelectedDinnerSlots((prev) => [
-            ...prev.filter((selectedDinnerSlot) =>
-                selectedDinnerSlot.date !== date
-            ),{
-                date: date,
-                courseType: courseType,
-                dinnerSlotId: dinnerSlotId,
-                isComfirmed: isComfirmed,
-                dinnerSlot: dinnerSlot
-            },
-        ]);
-    }
 
-  
+
     const handleSave = async ()=>{
         await fetch('/api/users',{
             method: 'POST',
@@ -93,7 +73,6 @@ export default function ReservationModal({
         });
         onClose();
     };
-
 
     
     return(
@@ -193,6 +172,8 @@ export default function ReservationModal({
                     checkin = {checkin}
                     checkout = {checkout}
                     label = "食事"
+                    selectedDinnerSlots={selectedDinnerSlots}
+                    setSelectedDinnerSlots = {setSelectedDinnerSlots}
                     setCheckout = {setCheckout}
                 />
             </div>

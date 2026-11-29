@@ -1,4 +1,5 @@
 type Props = {
+    mode: "create" | "detail";
     dinnerSlotData: {
         date: string,
         dinnerSlots: {
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export default function DinnerSelecter({
+    mode,
     dinnerSlotData,
     courseType,
 }: Props) {
@@ -20,25 +22,23 @@ export default function DinnerSelecter({
                     <div>
                         <label>夕食</label>
                         <div>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name = "courseType"
-                                    checked = {courseType === "FULL"}
-                                    onChange = {() => 
-                                        setCourseType("FULL")
-                                    }
-                                />フルコース
-                            </label>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name = "courseType"
-                                    onChange = {() => 
-                                        setCourseType("HALF")
-                                    }
-                                />ハーフコース
-                            </label>
+                            <label>フルコース</label>
+                            <input
+                                type="radio"
+                                name = "courseType"
+                                checked = {courseType === "FULL"}
+                                onChange = {() => 
+                                    setCourseType("FULL")
+                                }
+                            />
+                            <label>ハーフコース</label>
+                            <input
+                                type="radio"
+                                name = "courseType"
+                                onChange = {() => 
+                                    setCourseType("HALF")
+                                }
+                            />
                         </div>
                     </div>
                 )}

@@ -9,6 +9,22 @@ type Props = {
     checkin: string;
     checkout: string;
     label: string;
+    selectedDinnerSlots: {
+        date: string;
+        courseType: string;
+        dinnerSlotId: number | null;
+        isComfirmed: boolean;
+        dinnerSlot: string;
+    }[];
+    setSelectedDinnerSlots: React.Dispatch<
+        React.SetStateAction<{
+            date: string;
+            courseType: string;
+            dinnerSlotId: number | null;
+            isComfirmed: boolean;
+            dinnerSlot: string;
+        }[]>
+    >;
     setCheckout: (date: string) => void
 };
 
@@ -23,10 +39,13 @@ export default function MealSchedule({
     checkin,
     checkout,
     label,
+    selectedDinnerSlots,
+    setSelectedDinnerSlots,
     setCheckout,
 }: Props) {
     const [courseType, setCourseType] = useState<'FULL'|'HALF'|null>("FULL");
 
+    {/**checkoutの値をcheckinの翌日にする */}
     const createTommorrow = (date: string) => {
         const currentDate = new Date(date);
         currentDate.setDate(currentDate.getDate() + 1);
@@ -84,6 +103,26 @@ export default function MealSchedule({
         setDinnerSlotData(a);
     };
 
+
+
+    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null, isComfirmed: boolean, dinnerSlot: string) => {
+        setSelectedDinnerSlots((prev) => [
+            ...prev.filter((selectedDinnerSlot) =>
+                selectedDinnerSlot.date !== date
+            ),{
+                date: date,
+                courseType: courseType,
+                dinnerSlotId: dinnerSlotId,
+                isComfirmed: isComfirmed,
+                dinnerSlot: dinnerSlot
+            },
+        ]);
+    }
+
+
+    
+
+
     useEffect(() => {
         createTommorrow(date)
     }, []);
@@ -105,7 +144,8 @@ export default function MealSchedule({
                 dates = {dates}
                 checkin = {checkin}
                 checkout = {checkout}
-                setSelectedDate = {setSelectedDate}
+                value = {selectedDate}
+                onChange = {() => setSelectedDate}
             />
             <DinnerSelecter
                 mode = {mode}
