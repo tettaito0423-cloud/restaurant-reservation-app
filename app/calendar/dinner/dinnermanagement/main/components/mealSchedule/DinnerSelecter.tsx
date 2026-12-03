@@ -1,3 +1,5 @@
+import { CourseType } from "@prisma/client";
+
 type Props = {
     mode: "create" | "detail";
     dinnerSlotData: {
@@ -7,13 +9,27 @@ type Props = {
             dinnerStartAt: string
         }[]
     }[];
-    courseType: "FULL" | "HALF" | null;
+    courseType: CourseType;
+    selectedDate: string;
+    selectedDinnerSlots: {
+        date: string;
+        courseType: string;
+        dinnerSlotId: number | null;
+        isComfirmed: boolean;
+        dinnerSlot: string;
+    }[];
+    onChangeCourseType?: (value: CourseType) => void;
+    saveDinnerSlot?: (date: string ,courseType: string, dinnerSlotId: number | null, isComfirmed: boolean, dinnerSlot: string) => void;
 };
 
 export default function DinnerSelecter({
     mode,
     dinnerSlotData,
     courseType,
+    selectedDate,
+    selectedDinnerSlots,
+    onChangeCourseType,
+    saveDinnerSlot,
 }: Props) {
     return(
         <div>
@@ -27,26 +43,29 @@ export default function DinnerSelecter({
                                 type="radio"
                                 name = "courseType"
                                 checked = {courseType === "FULL"}
-                                onChange = {() => 
-                                    setCourseType("FULL")
+                                value = {"FULL"}
+                                onChange = {(e) =>
+                                    onChangeCourseType?.("FULL")
                                 }
                             />
                             <label>ハーフコース</label>
                             <input
                                 type="radio"
                                 name = "courseType"
-                                onChange = {() => 
-                                    setCourseType("HALF")
+                                checked = {courseType === "HALF"}
+                                value = {"HALF"}
+                                onChange = {(e) => 
+                                    onChangeCourseType?.("HALF")
                                 }
                             />
                         </div>
                     </div>
                 )}
-                {dinnerSlotData.filter((dinnerSlot) => dinnerSlot.date === selectedDate).map((i) =>
-                    <div key = {i.date}>
+                {dinnerSlotData.filter((dinnerSlot) => dinnerSlot.date === selectedDate).map((filteredDinnerSlotData) =>
+                    <div key = {filteredDinnerSlotData.date}>
                         {courseType === "FULL" && (
                             <div>
-                                {i.dinnerSlots.filter((a) => a.dinnerStartAt.split("T")[1] !== "18:15").map((n) =>
+                                {filteredDinnerSlotData.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:15").map((n) =>
                                     <div 
                                         key = {n.id}>
                                         <label>
@@ -55,11 +74,10 @@ export default function DinnerSelecter({
                                                 name = "dinnerSlot"
                                                 value = {n.id}
                                                 checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                                    selectedDinnerSlot.courseType === "FULL" && 
-                                                        selectedDinnerSlot.dinnerSlotId === n.id
+                                                    selectedDinnerSlot.courseType === "FULL" && selectedDinnerSlot.dinnerSlotId === n.id
                                                 )}
                                                 onChange = {() => {
-                                                    saveDinnerSlot(i.date, "FULL", n.id, true, n.dinnerStartAt)
+                                                    saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", n.id, true, n.dinnerStartAt)
                                                 }}
                                             />{n.dinnerStartAt.split("T")[1]}
                                         </label>
@@ -74,7 +92,7 @@ export default function DinnerSelecter({
                                                 selectedDinnerSlot.dinnerSlotId === null
                                         )}
                                         onChange={() => 
-                                            saveDinnerSlot(i.date, "FULL", null, false, "")
+                                            saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", null, false, "")
                                         }
                                     />時間未定
                                 </label>
@@ -83,7 +101,7 @@ export default function DinnerSelecter({
                     
                         {courseType === "HALF" && (
                             <div>
-                                {i.dinnerSlots.filter((a) => a.dinnerStartAt.split("T")[1] !== "18:00").map((n) =>
+                                {filteredDinnerSlotData.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:00").map((n) =>
                                     <div 
                                         key = {n.id}
                                     >
@@ -93,11 +111,10 @@ export default function DinnerSelecter({
                                                 name = "dinnerSlot"
                                                 value = {n.id}
                                                 checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                                    selectedDinnerSlot.courseType === "HALF" && 
-                                                        selectedDinnerSlot.dinnerSlotId === n.id
+                                                    selectedDinnerSlot.courseType === "HALF" && selectedDinnerSlot.dinnerSlotId === n.id
                                                 )}
                                                 onChange = {(e) => {
-                                                    saveDinnerSlot(i.date, "HALF", n.id, true, n.dinnerStartAt)
+                                                    saveDinnerSlot?.(filteredDinnerSlotData.date, "HALF", n.id, true, n.dinnerStartAt)
                                                 }}
                                             />{n.dinnerStartAt.split("T")[1]}
                                         </label>
@@ -112,7 +129,7 @@ export default function DinnerSelecter({
                                                 selectedDinnerSlot.dinnerSlotId === null
                                         )}
                                         onChange={() => 
-                                            saveDinnerSlot(i.date, "FULL", null, false, "")
+                                            saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", null, false, "")
                                         }
                                     />時間未定
                                 </label>

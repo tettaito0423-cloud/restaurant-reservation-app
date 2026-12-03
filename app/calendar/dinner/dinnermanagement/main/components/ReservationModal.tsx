@@ -108,7 +108,7 @@ export default function ReservationModal({
                             mode = {mode}
                             label = "チェックイン"
                             value = {checkin}
-                            onChange = {() => setChekin}
+                            onChange = {(value) => setChekin(value)}
                         />
                     </div>
                     <div>
@@ -116,7 +116,7 @@ export default function ReservationModal({
                             mode = {mode}
                             label = "チェックアウト"
                             value = {checkout}
-                            onChange = {() => setCheckout}
+                            onChange = {(value) => setCheckout(value)}
                         />
                     </div>
                 </div>
@@ -133,19 +133,19 @@ export default function ReservationModal({
                     mode = {mode}
                     label = "大人"
                     value = {adultCount}
-                    onChange = {() => setAdultCount}
+                    onChange = {(value) => setAdultCount(value)}
                 />
                 <ReservationNumberField
                     mode = {mode}
                     label = "子供（食事あり）"
                     value = {childMealCount}
-                    onChange = {() => setChildMealCount}
+                    onChange = {(value) => setChildMealCount(value)}
                 />
                 <ReservationNumberField
                     mode = {mode}
                     label = "子供（食事なし）"
                     value = {childNoMealCount}
-                    onChange = {() => setChildNoMealCount}
+                    onChange = {(value) => setChildNoMealCount(value)}
                 />
             </div>
             
@@ -155,13 +155,13 @@ export default function ReservationModal({
                     mode = {mode}
                     label = "食事制限"
                     value = {dietaryRestrictions}
-                    onChange = {() => setDietaryRestrictions}
+                    onChange = {(value) => setDietaryRestrictions(value)}
                 />
                 <ReservationTextField
                     mode = {mode}
                     label = "コメント"
                     value = {comment}
-                    onChange = {() => setComment}
+                    onChange = {(value) => setComment(value)}
                 />
             </div>
 

@@ -33,6 +33,9 @@ type DinnerSlotData = {
     dinnerSlots: DinnerSlot[];
 }
 
+type CourseType = "FULL" | "HALF";
+
+
 export default function MealSchedule({
     mode,
     date,
@@ -43,7 +46,7 @@ export default function MealSchedule({
     setSelectedDinnerSlots,
     setCheckout,
 }: Props) {
-    const [courseType, setCourseType] = useState<'FULL'|'HALF'|null>("FULL");
+    const [courseType, setCourseType] = useState<CourseType>("FULL");
 
     {/**checkoutの値をcheckinの翌日にする */}
     const createTommorrow = (date: string) => {
@@ -56,7 +59,6 @@ export default function MealSchedule({
             day: "2-digit",
         }).format(currentDate).replace(/\//g, "-").replace(" ", "T");
         setCheckout(String(tommorrow))
-        setCourseType("FULL")
     };
 
     {/**checkinとcheckoutから宿泊日全てを取得する処理 */}
@@ -134,7 +136,6 @@ export default function MealSchedule({
         getDays()
     }, [checkin, checkout]);
 
-    console.log("dinnerSlotData", dinnerSlotData)
 
     return(
         <div>
@@ -144,13 +145,17 @@ export default function MealSchedule({
                 dates = {dates}
                 checkin = {checkin}
                 checkout = {checkout}
-                value = {selectedDate}
-                onChange = {() => setSelectedDate}
+                selectedDate = {selectedDate}
+                onChangeSelectedDate = {(value) => setSelectedDate(value)}
             />
             <DinnerSelecter
                 mode = {mode}
                 courseType = {courseType}
                 dinnerSlotData = {dinnerSlotData}
+                selectedDate = {selectedDate}
+                selectedDinnerSlots = {selectedDinnerSlots}
+                onChangeCourseType = {(value) => setCourseType(value)}
+                saveDinnerSlot = {saveDinnerSlot}
             />
         </div>
     )
