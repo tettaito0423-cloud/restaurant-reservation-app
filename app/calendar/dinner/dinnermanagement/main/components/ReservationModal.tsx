@@ -6,25 +6,12 @@ import ReservationTextField from "./fields/ReservationTextField";
 import ReservationNumberField from "./fields/ReservationNumberField";
 import ReservationDateField from "./fields/ReservationDateField";
 import MealSchedule from './mealSchedule/MealSchedule';
+import { Reservation } from '../page';
 
 type Props = {
     date: string;
     mode: "create" | "detail";
-    reservation?: {
-        id: number;
-        roomNumber: string;
-        adultCount: number;
-        childMealCount: number;
-        childNoMealCount: number;
-        checkin: string;
-        checkout: string;
-        dietaryRestrictions: string;
-        comment: string;
-        isComfirmed: boolean;
-        dinnerSlotId: number;
-        dinnerStartAt: string;
-        courseType: string;
-    };
+    reservation?: Reservation;
     onClose: ()=> void;
 };
 

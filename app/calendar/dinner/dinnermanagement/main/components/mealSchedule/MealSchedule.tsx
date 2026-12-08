@@ -67,7 +67,6 @@ export default function MealSchedule({
     const getDays = () => {
         const start = new Date(checkin);
         const end = new Date(checkout);
-
         const numberOfDays = Math.floor(
             Number(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
         );
@@ -84,6 +83,7 @@ export default function MealSchedule({
             dayArr.push(`${new Date(fixedDay).getFullYear()}/${new Date(fixedDay).getMonth() + 1}/${new Date(fixedDay).getDate()}`)
         }
         setDates(dayArr);
+        console.log("関数内dates", dates)
         setSelectedDate(dayArr[0]);
     };
 
@@ -143,8 +143,6 @@ export default function MealSchedule({
             <DateSelecter
                 mode = {mode}
                 dates = {dates}
-                checkin = {checkin}
-                checkout = {checkout}
                 selectedDate = {selectedDate}
                 onChangeSelectedDate = {(value) => setSelectedDate(value)}
             />

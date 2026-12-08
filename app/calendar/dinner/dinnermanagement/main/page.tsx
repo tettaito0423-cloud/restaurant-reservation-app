@@ -26,6 +26,11 @@ export type Reservation = {
   dinnerSlotId: number;
   dinnerStartAt: string;
   courseType: string;
+  stays: {
+      date: string;
+      courseType: string;
+      dinnerSlotId: number;
+  }
 }
 
 
@@ -53,20 +58,26 @@ export default function Home() {
       const [reservations, setReservations] = useState<Reservation[]>([]);
       const getAllReservation = async ()=> {
             const reservationData = await fetchReservation(date);
-            const formattedReservations: Reservation[] = reservationData.map((item:any) => ({
-                  id: item.reservation.id,
-                  roomNumber: item.reservation.roomNumber,
-                  adultCount: item.reservation.adultCount,
-                  childMealCount: item.reservation.childMealCount,
-                  childNoMealCount: item.reservation.childNoMealCount,
-                  checkin: item.reservation.checkin,
-                  checkout: item.reservation.checkout,
-                  dietaryRestrictions: item.reservation.dietaryRestrictions,
-                  comment: item.reservation.comment,
-                  isComfirmed: item.dinners.isComfirmed,
-                  dinnerSlotId: item.dinners.dinnerSlotId,
-                  courseType: item.dinners.courseType,
+            const formattedReservations: Reservation[] = reservationData.map((reservation:any) => ({
+                  id: reservation.reservation.id,
+                  roomNumber: reservation.reservation.roomNumber,
+                  adultCount: reservation.reservation.adultCount,
+                  childMealCount: reservation.reservation.childMealCount,
+                  childNoMealCount: reservation.reservation.childNoMealCount,
+                  checkin: reservation.reservation.checkin,
+                  checkout: reservation.reservation.checkout,
+                  dietaryRestrictions: reservation.reservation.dietaryRestrictions,
+                  comment: reservation.reservation.comment,
+                  isComfirmed: reservation.dinners.isComfirmed,
+                  dinnerSlotId: reservation.dinners.dinnerSlotId,
+                  courseType: reservation.dinners.courseType,
+                  stays: reservation.reservation.stays.map((item: any) => ({
+                        date: item.date,
+                        courseType: item.courseType,
+
+                  })),
             }));
+            console.log("formattedReservations", formattedReservations)
             setReservations(formattedReservations);
       };
 
@@ -90,6 +101,7 @@ export default function Home() {
             if(modalType === null){
                   getAllReservation();
             }
+            console.log("selectedReservation", selectedReservation)
       }, [modalType]);
 
 
@@ -167,14 +179,13 @@ export default function Home() {
                                           </thead>
                                           <tbody>
                                                 {displayReservations.map((reservation) => 
-                                                      <tr 
+                                                      <tr
                                                             key = {reservation.id}
                                                             onClick = {() => {
                                                                   setSelectedReservation(reservation)
                                                                   setMode("detail")
                                                                   setModalType("reservation")
-                                                            }}
-                                                           >
+                                                            }}>
                                                             <td>{reservation.roomNumber}</td>
                                                             <td>{reservation.adultCount}</td>
                                                             <td>{reservation.childMealCount}</td>

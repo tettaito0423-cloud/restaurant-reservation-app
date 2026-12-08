@@ -55,7 +55,20 @@ export async function GET(req: Request){
             }
         },
         include: {
-            reservation: true,
+            reservation: {
+                include: {
+                    stays: {
+                        include: {
+                            dinners: {
+                                include: {dinnerSlot: true}
+                            },
+                            breakfasts: {
+                                include: {breakfastSlot: true}
+                            },
+                        }
+                    },
+                },
+            },
             dinners: {
                 include: {dinnerSlot: true}
             },

@@ -1,8 +1,6 @@
 type Props = {
     mode: "create" | "detail";
     dates: string[];
-    checkin: string;
-    checkout: string;
     selectedDate: string;
     onChangeSelectedDate: (value: string) => void;
 };
@@ -10,23 +8,22 @@ type Props = {
 export default function DateSelecter({
     mode,
     dates,
-    checkin,
-    checkout,
     selectedDate,
     onChangeSelectedDate,
 }: Props) {
+    console.log("dates", dates)
     return(
         <div>
             {mode === "create" ? (
                 <div>
-                    {dates.map((day) =>
-                        <div key = {day}>
-                            <label>{day}</label>
+                    {dates.map((date) =>
+                        <div key = {date}>
+                            <label>{date}</label>
                             <input
                                 type="radio"
                                 name = "date"
-                                value = {day}
-                                checked = {day === selectedDate}
+                                value = {date}
+                                checked = {date === selectedDate}
                                 onChange = {(e) =>
                                     onChangeSelectedDate?.(e.target.value)
                                 }
@@ -35,7 +32,22 @@ export default function DateSelecter({
                     )}
                 </div>
             ) : (
-                <div></div>
+                <div>
+                    {dates.map((date) =>
+                        <div key = {date}>
+                            <label>{date}</label>
+                            <input
+                                type="radio"
+                                name = "date"
+                                value = {date}
+                                checked = {date === selectedDate}
+                                onChange = {(e) =>
+                                    onChangeSelectedDate?.(e.target.value)
+                                }
+                            />
+                        </div>
+                    )}
+                </div>
             )}
         </div>
     )
