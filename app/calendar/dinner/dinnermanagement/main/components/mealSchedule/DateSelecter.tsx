@@ -11,7 +11,6 @@ export default function DateSelecter({
     selectedDate,
     onChangeSelectedDate,
 }: Props) {
-    console.log("dates", dates)
     return(
         <div>
             {mode === "create" ? (

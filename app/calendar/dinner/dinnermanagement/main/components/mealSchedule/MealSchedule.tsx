@@ -9,6 +9,10 @@ type Props = {
     checkin: string;
     checkout: string;
     label: string;
+    stays?: {
+        date: string;
+        courseType: CourseType;
+    }[];
     selectedDinnerSlots: {
         date: string;
         courseType: string;
@@ -29,7 +33,7 @@ type Props = {
 };
 
 type DinnerSlotData = {
-    date: string
+    date: string;
     dinnerSlots: DinnerSlot[];
 }
 
@@ -42,6 +46,7 @@ export default function MealSchedule({
     checkin,
     checkout,
     label,
+    stays,
     selectedDinnerSlots,
     setSelectedDinnerSlots,
     setCheckout,
@@ -83,7 +88,6 @@ export default function MealSchedule({
             dayArr.push(`${new Date(fixedDay).getFullYear()}/${new Date(fixedDay).getMonth() + 1}/${new Date(fixedDay).getDate()}`)
         }
         setDates(dayArr);
-        console.log("関数内dates", dates)
         setSelectedDate(dayArr[0]);
     };
 

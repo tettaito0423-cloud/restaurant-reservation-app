@@ -61,6 +61,7 @@ export default function ReservationModal({
         onClose();
     };
 
+
     
     return(
     <div className={styles.modalOverlay}>
@@ -159,6 +160,7 @@ export default function ReservationModal({
                     checkin = {checkin}
                     checkout = {checkout}
                     label = "食事"
+                    stays = {reservation?.stays}
                     selectedDinnerSlots={selectedDinnerSlots}
                     setSelectedDinnerSlots = {setSelectedDinnerSlots}
                     setCheckout = {setCheckout}

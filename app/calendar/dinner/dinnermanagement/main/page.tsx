@@ -11,26 +11,24 @@ import CreateMealSlotModal from './CreateMealSlotModal'
 import ReservationModal from './components/ReservationModal'
 import { discoverValidationDepths } from 'next/dist/server/app-render/instant-validation/instant-validation';
 import { resolveSoa } from 'dns';
+import { CourseType } from '@prisma/client';
 
 export type Reservation = {
-  id: number;
-  roomNumber: string;
-  adultCount: number;
-  childMealCount: number;
-  childNoMealCount: number;
-  checkin: string;
-  checkout: string;
-  dietaryRestrictions: string;
-  comment: string;
-  isComfirmed: boolean;
-  dinnerSlotId: number;
-  dinnerStartAt: string;
-  courseType: string;
-  stays: {
-      date: string;
-      courseType: string;
-      dinnerSlotId: number;
-  }
+      id: number;
+      roomNumber: string;
+      checkin: string;
+      checkout: string;
+      adultCount: number;
+      childMealCount: number;
+      childNoMealCount: number;
+      dietaryRestrictions: string;
+      comment: string;
+      stays: {
+            dinnerId: number;
+            date: string;
+            courseType: CourseType;
+            dinnerSlotId: number;
+      }[]
 }
 
 
@@ -58,6 +56,7 @@ export default function Home() {
       const [reservations, setReservations] = useState<Reservation[]>([]);
       const getAllReservation = async ()=> {
             const reservationData = await fetchReservation(date);
+            console.log("reservationData", reservationData)
             const formattedReservations: Reservation[] = reservationData.map((reservation:any) => ({
                   id: reservation.reservation.id,
                   roomNumber: reservation.reservation.roomNumber,
@@ -70,14 +69,13 @@ export default function Home() {
                   comment: reservation.reservation.comment,
                   isComfirmed: reservation.dinners.isComfirmed,
                   dinnerSlotId: reservation.dinners.dinnerSlotId,
-                  courseType: reservation.dinners.courseType,
                   stays: reservation.reservation.stays.map((item: any) => ({
-                        date: item.date,
-                        courseType: item.courseType,
-
+                        dinnerId: item.dinners.id,
+                        date: new Date(item.date).toLocaleDateString("ja-JP"),
+                        courseType: item.dinners.courseType,
+                        dinnerSlotId: item.dinnerSlotId, 
                   })),
             }));
-            console.log("formattedReservations", formattedReservations)
             setReservations(formattedReservations);
       };
 
@@ -85,7 +83,7 @@ export default function Home() {
             if (mealType === "both"){
                   return reservation
             } else if (mealType === "dinner") {
-                  return reservation.courseType !== null;
+                  return reservation.stays.filter((stay) => stay.courseType !== null);
             }
       })
 
@@ -101,7 +99,6 @@ export default function Home() {
             if(modalType === null){
                   getAllReservation();
             }
-            console.log("selectedReservation", selectedReservation)
       }, [modalType]);
 
 
@@ -173,6 +170,7 @@ export default function Home() {
                                                       <th>大人</th>
                                                       <th>子供（食事あり）</th>
                                                       <th>子供（食事なし）</th>
+                                                      <th>コース</th>
                                                       <th>夕食時間</th>
                                                       <th>食事制限</th>
                                                 </tr>
@@ -183,6 +181,7 @@ export default function Home() {
                                                             key = {reservation.id}
                                                             onClick = {() => {
                                                                   setSelectedReservation(reservation)
+                                                                  console.log("確認reservation", reservation)
                                                                   setMode("detail")
                                                                   setModalType("reservation")
                                                             }}>
@@ -190,11 +189,12 @@ export default function Home() {
                                                             <td>{reservation.adultCount}</td>
                                                             <td>{reservation.childMealCount}</td>
                                                             <td>{reservation.childNoMealCount}</td>
-                                                            <td>
-                                                                  {(dinnerSlotData.find((slot) => 
-                                                                        slot.id === reservation.dinnerSlotId
-                                                                  )?.dinnerStartAt)?.split("T")[1]}
-                                                            </td>
+                                                            {reservation.stays.filter((stay) => 
+                                                                  stay.date.replace(/\//g, "-") === date).map((item) =>
+                                                                        <td   key = {item.dinnerId}>
+                                                                              {item.courseType}
+                                                                        </td>
+                                                            )}
                                                             <td>{reservation.dietaryRestrictions}</td>
                                                       </tr>
                                                 )}
