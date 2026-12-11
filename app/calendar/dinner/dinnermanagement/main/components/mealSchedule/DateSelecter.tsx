@@ -1,6 +1,14 @@
+import { CourseType } from "@prisma/client";
+
 type Props = {
     mode: "create" | "detail";
     dates: string[];
+    stays?: {
+        dinnerId: number;
+        date: string;
+        courseType: CourseType;
+        dinnerStartAt: string;
+    }[];
     selectedDate: string;
     onChangeSelectedDate: (value: string) => void;
 };
@@ -8,6 +16,7 @@ type Props = {
 export default function DateSelecter({
     mode,
     dates,
+    stays,
     selectedDate,
     onChangeSelectedDate,
 }: Props) {
@@ -15,15 +24,14 @@ export default function DateSelecter({
         <div>
             {mode === "create" ? (
                 <div>
-                    {dates.map((date) =>
-                        <div key = {date}>
+                    {dates.map((date) => 
+                        <div>
                             <label>{date}</label>
-                            <input
+                            <input 
                                 type="radio"
-                                name = "date"
                                 value = {date}
                                 checked = {date === selectedDate}
-                                onChange = {(e) =>
+                                onChange={(e) =>
                                     onChangeSelectedDate?.(e.target.value)
                                 }
                             />
@@ -32,14 +40,13 @@ export default function DateSelecter({
                 </div>
             ) : (
                 <div>
-                    {dates.map((date) =>
-                        <div key = {date}>
-                            <label>{date}</label>
+                    {stays?.map((stay) =>
+                        <div key = {stay.dinnerId}>
+                            <label>{stay.date}</label>
                             <input
                                 type="radio"
-                                name = "date"
-                                value = {date}
-                                checked = {date === selectedDate}
+                                value = {stay.date}
+                                checked = {stay.date === selectedDate}
                                 onChange = {(e) =>
                                     onChangeSelectedDate?.(e.target.value)
                                 }

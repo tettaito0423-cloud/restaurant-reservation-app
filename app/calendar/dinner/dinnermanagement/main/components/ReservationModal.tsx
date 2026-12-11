@@ -88,7 +88,7 @@ export default function ReservationModal({
                     mode = {mode}
                     label = "部屋番号"
                     value = {roomNumber}
-                    onChange = {() => setRoomNumber}
+                    onChange = {(value) => setRoomNumber(value)}
                 />
                 <div>
                     <div>
@@ -165,21 +165,6 @@ export default function ReservationModal({
                     setSelectedDinnerSlots = {setSelectedDinnerSlots}
                     setCheckout = {setCheckout}
                 />
-            </div>
-
-            
-            <div>
-                <div>
-                    <label>日ごとの食事予定</label>
-                </div>
-                <div>
-                    <div>
-                        
-                        <div>
-                            朝食    
-                        </div>
-                    </div>
-                </div>
             </div>
             <footer>
                 <button onClick={handleSave}>

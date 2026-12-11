@@ -10,9 +10,11 @@ type Props = {
     checkout: string;
     label: string;
     stays?: {
+        dinnerId: number;
         date: string;
         courseType: CourseType;
-    }[];
+        dinnerStartAt: string;
+    }[]
     selectedDinnerSlots: {
         date: string;
         courseType: string;
@@ -102,11 +104,11 @@ export default function MealSchedule({
                 `${String(new Date(element.dinnerStartAt).getFullYear())}/${String(new Date(element.dinnerStartAt).getMonth() + 1)}/${String(new Date(element.dinnerStartAt).getDate())}`
             )
         ); 
-        const a = Object.entries(result).map(([key, value]) => ({
+        const item = Object.entries(result).map(([key, value]) => ({
             date: key,
             dinnerSlots: value ?? []
         }));
-        setDinnerSlotData(a);
+        setDinnerSlotData(item);
     };
 
 
@@ -147,11 +149,13 @@ export default function MealSchedule({
             <DateSelecter
                 mode = {mode}
                 dates = {dates}
+                stays = {stays}
                 selectedDate = {selectedDate}
                 onChangeSelectedDate = {(value) => setSelectedDate(value)}
             />
             <DinnerSelecter
                 mode = {mode}
+                stays = {stays}
                 courseType = {courseType}
                 dinnerSlotData = {dinnerSlotData}
                 selectedDate = {selectedDate}

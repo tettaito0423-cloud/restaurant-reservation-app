@@ -1,7 +1,18 @@
 import { CourseType } from "@prisma/client";
+import { discoverValidationDepths } from "next/dist/server/app-render/instant-validation/instant-validation";
 
 type Props = {
     mode: "create" | "detail";
+    courseType: CourseType;
+    selectedDate: string;
+
+    stays?: {
+        dinnerId: number;
+        date: string;
+        courseType: CourseType;
+        dinnerStartAt: string;
+    }[];
+
     dinnerSlotData: {
         date: string,
         dinnerSlots: {
@@ -9,8 +20,7 @@ type Props = {
             dinnerStartAt: string
         }[]
     }[];
-    courseType: CourseType;
-    selectedDate: string;
+
     selectedDinnerSlots: {
         date: string;
         courseType: string;
@@ -18,12 +28,14 @@ type Props = {
         isComfirmed: boolean;
         dinnerSlot: string;
     }[];
+
     onChangeCourseType?: (value: CourseType) => void;
     saveDinnerSlot?: (date: string ,courseType: string, dinnerSlotId: number | null, isComfirmed: boolean, dinnerSlot: string) => void;
 };
 
 export default function DinnerSelecter({
     mode,
+    stays,
     dinnerSlotData,
     courseType,
     selectedDate,
@@ -33,114 +45,130 @@ export default function DinnerSelecter({
 }: Props) {
     return(
         <div>
-            <div>
-                {dinnerSlotData.length > 0 && (
-                    <div>
-                        <label>夕食</label>
+            {mode === "create" ? (
+                <div>
+                    {dinnerSlotData.length > 0 && (
                         <div>
+                            <label>夕食</label>
                             <label>フルコース</label>
                             <input
                                 type="radio"
-                                name = "courseType"
                                 checked = {courseType === "FULL"}
                                 value = {"FULL"}
-                                onChange = {(e) =>
+                                onChange = {() =>
                                     onChangeCourseType?.("FULL")
                                 }
                             />
                             <label>ハーフコース</label>
                             <input
                                 type="radio"
-                                name = "courseType"
                                 checked = {courseType === "HALF"}
                                 value = {"HALF"}
-                                onChange = {(e) => 
+                                onChange = {() => 
                                     onChangeCourseType?.("HALF")
                                 }
                             />
                         </div>
-                    </div>
-                )}
-                {dinnerSlotData.filter((dinnerSlot) => dinnerSlot.date === selectedDate).map((filteredDinnerSlotData) =>
-                    <div key = {filteredDinnerSlotData.date}>
-                        {courseType === "FULL" && (
-                            <div>
-                                {filteredDinnerSlotData.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:15").map((n) =>
-                                    <div 
-                                        key = {n.id}>
-                                        <label>
-                                            <input 
-                                                type="radio"
-                                                name = "dinnerSlot"
-                                                value = {n.id}
-                                                checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                                    selectedDinnerSlot.courseType === "FULL" && selectedDinnerSlot.dinnerSlotId === n.id
-                                                )}
-                                                onChange = {() => {
-                                                    saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", n.id, true, n.dinnerStartAt)
-                                                }}
-                                            />{n.dinnerStartAt.split("T")[1]}
-                                        </label>
-                                    </div>
-                                )}
-                                <label>
-                                    <input 
-                                        type='radio'
-                                        name = "dinnerSlot"
-                                        checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                            selectedDinnerSlot.courseType == "FULL" &&
-                                                selectedDinnerSlot.dinnerSlotId === null
-                                        )}
-                                        onChange={() => 
-                                            saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", null, false, "")
-                                        }
-                                    />時間未定
-                                </label>
-                            </div>
-                        )}
-                    
-                        {courseType === "HALF" && (
-                            <div>
-                                {filteredDinnerSlotData.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:00").map((n) =>
-                                    <div 
-                                        key = {n.id}
-                                    >
-                                        <label>
-                                            <input 
-                                                type="radio"
-                                                name = "dinnerSlot"
-                                                value = {n.id}
-                                                checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                                    selectedDinnerSlot.courseType === "HALF" && selectedDinnerSlot.dinnerSlotId === n.id
-                                                )}
-                                                onChange = {(e) => {
-                                                    saveDinnerSlot?.(filteredDinnerSlotData.date, "HALF", n.id, true, n.dinnerStartAt)
-                                                }}
-                                            />{n.dinnerStartAt.split("T")[1]}
-                                        </label>
-                                    </div>
-                                )}
-                                <label>
-                                    <input 
-                                        type='radio'
-                                        name = "dinnerSlot"
-                                        checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
-                                            selectedDinnerSlot.courseType == "HALF" &&
-                                                selectedDinnerSlot.dinnerSlotId === null
-                                        )}
-                                        onChange={() => 
-                                            saveDinnerSlot?.(filteredDinnerSlotData.date, "FULL", null, false, "")
-                                        }
-                                    />時間未定
-                                </label>
-                            </div>
-                        )}
-                        <div>
+                    )}
 
+
+                    {dinnerSlotData.some((dinnerSlot) => dinnerSlot.date === selectedDate) ? (
+                        dinnerSlotData.filter((dinnerSlot) => dinnerSlot.date === selectedDate).map((selectedDinnerSlot) =>(
+                            <div key = {selectedDinnerSlot.date}>
+                                {courseType === "FULL" && (
+                                    <div>
+                                        {selectedDinnerSlot.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:15").map((item) =>
+                                            <div key = {item.id}>
+                                                <label>
+                                                    <input 
+                                                        type="radio"
+                                                        name = "dinnerSlot"
+                                                        value = {item.id}
+                                                        checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                            selectedDinnerSlot.courseType === "FULL" && selectedDinnerSlot.dinnerSlotId === item.id
+                                                        )}
+                                                        onChange = {() => {
+                                                            saveDinnerSlot?.(selectedDate, "FULL", item.id, true, item.dinnerStartAt)
+                                                        }}
+                                                    />{item.dinnerStartAt.split("T")[1]}
+                                                </label>
+                                            </div>
+                                        )}
+                                        <label>
+                                            <input 
+                                                type='radio'
+                                                name = "dinnerSlot"
+                                                checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                    selectedDinnerSlot.courseType == "FULL" &&
+                                                        selectedDinnerSlot.dinnerSlotId === null
+                                                )}
+                                                onChange={() => 
+                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null, false, "")
+                                                }
+                                            />時間未定
+                                        </label>
+                                    </div>
+                                )}
+                            
+                                {courseType === "HALF" && (
+                                    <div>
+                                        {selectedDinnerSlot.dinnerSlots.filter((filteredDinnerSlot) => filteredDinnerSlot.dinnerStartAt.split("T")[1] !== "18:00").map((item) =>
+                                            <div 
+                                                key = {item.id}
+                                            >
+                                                <label>
+                                                    <input 
+                                                        type="radio"
+                                                        name = "dinnerSlot"
+                                                        value = {item.id}
+                                                        checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                            selectedDinnerSlot.courseType === "HALF" && selectedDinnerSlot.dinnerSlotId === item.id
+                                                        )}
+                                                        onChange = {(e) => {
+                                                            saveDinnerSlot?.(selectedDinnerSlot.date, "HALF", item.id, true, item.dinnerStartAt)
+                                                        }}
+                                                    />{item.dinnerStartAt.split("T")[1]}
+                                                </label>
+                                            </div>
+                                        )}
+                                        <label>
+                                            <input 
+                                                type='radio'
+                                                name = "dinnerSlot"
+                                                checked = {selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                    selectedDinnerSlot.courseType == "HALF" &&
+                                                        selectedDinnerSlot.dinnerSlotId === null
+                                                )}
+                                                onChange={() => 
+                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null, false, "")
+                                                }
+                                            />時間未定
+                                        </label>
+                                    </div>
+                                )}
+                            </div>
+                        ))
+                    ) : (
+                        <div>
+                            <label>タイムテーブル未設定</label>
+                            <input 
+                                type="radio"
+                                
+                            />
                         </div>
-                    </div>
-                )}
-            </div>
+                    )}
+                </div>
+            ) : (
+                <div>
+                    {stays?.filter((stay) => 
+                        stay.date === selectedDate).map((item) =>
+                            <div>
+                                <div>{item.courseType}</div>
+                                <div>{item.dinnerStartAt}</div>
+                            </div>
+                    )}
+                </div>
+            )}
         </div>
     )
 }

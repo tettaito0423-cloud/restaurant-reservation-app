@@ -27,7 +27,7 @@ export type Reservation = {
             dinnerId: number;
             date: string;
             courseType: CourseType;
-            dinnerSlotId: number;
+            dinnerStartAt: string;
       }[]
 }
 
@@ -69,21 +69,30 @@ export default function Home() {
                   comment: reservation.reservation.comment,
                   isComfirmed: reservation.dinners.isComfirmed,
                   dinnerSlotId: reservation.dinners.dinnerSlotId,
-                  stays: reservation.reservation.stays.map((item: any) => ({
-                        dinnerId: item.dinners.id,
-                        date: new Date(item.date).toLocaleDateString("ja-JP"),
-                        courseType: item.dinners.courseType,
-                        dinnerSlotId: item.dinnerSlotId, 
-                  })),
+                  stays: reservation.reservation.stays.map((item: any) => {
+                        return{
+                              dinnerId: item.dinners.id,
+                              date: new Date(item.date).toLocaleDateString("ja-JP"),
+                              courseType: item.dinners.courseType,
+                              dinnerStartAt: item.dinners.dinnerSlot
+                                    ? new Date(item.dinners.dinnerSlot.dinnerStartAt).toLocaleTimeString("ja-JP", {
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                    })
+                                    : null, 
+                        }
+                  }),
             }));
             setReservations(formattedReservations);
       };
 
-      const displayReservations = reservations.filter((reservation) =>{
-            if (mealType === "both"){
-                  return reservation
+      const displayedReservations = reservations.filter((reservation) =>{
+            if (mealType === "both") {
+                  return true;
             } else if (mealType === "dinner") {
-                  return reservation.stays.filter((stay) => stay.courseType !== null);
+                  return reservation.stays.some((stay) => stay.courseType !== null);
+            } else {
+                  return reservation.stays.some((stay) => stay.courseType === null);
             }
       })
 
@@ -142,12 +151,14 @@ export default function Home() {
                                                 className={`${styles.btn} ${styles.btnLine}`}
                                                 onClick = {() =>{
                                                       setMealType("dinner")
-                                                      console.log("mealType", mealType)
                                                 }}>
                                                 夕食
                                           </button>
                                           <button
-                                                className={`${styles.btn} ${styles.btnLine}`}>
+                                                className={`${styles.btn} ${styles.btnLine}`}
+                                                onClick = {() =>{
+                                                      setMealType("breakfast")
+                                                }}>
                                                 朝食
                                           </button>
                                     </div>
@@ -176,12 +187,11 @@ export default function Home() {
                                                 </tr>
                                           </thead>
                                           <tbody>
-                                                {displayReservations.map((reservation) => 
+                                                {displayedReservations.map((reservation) => 
                                                       <tr
                                                             key = {reservation.id}
                                                             onClick = {() => {
                                                                   setSelectedReservation(reservation)
-                                                                  console.log("確認reservation", reservation)
                                                                   setMode("detail")
                                                                   setModalType("reservation")
                                                             }}>
@@ -190,9 +200,22 @@ export default function Home() {
                                                             <td>{reservation.childMealCount}</td>
                                                             <td>{reservation.childNoMealCount}</td>
                                                             {reservation.stays.filter((stay) => 
+                                                                  stay.date.replace(/\//g, "-") === date).map((item) => 
+                                                                        item.courseType === "FULL" ?(
+                                                                              <td   key = {item.dinnerId}>
+                                                                                    フル
+                                                                              </td>
+                                                                        ) : (
+                                                                              <td   key = {item.dinnerId}>
+                                                                                    ハーフ
+                                                                              </td>
+                                                                        )
+                                                                  )
+                                                            }
+                                                            {reservation.stays.filter((stay) => 
                                                                   stay.date.replace(/\//g, "-") === date).map((item) =>
                                                                         <td   key = {item.dinnerId}>
-                                                                              {item.courseType}
+                                                                              {item.dinnerStartAt}
                                                                         </td>
                                                             )}
                                                             <td>{reservation.dietaryRestrictions}</td>
