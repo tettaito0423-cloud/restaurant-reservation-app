@@ -15,6 +15,17 @@ type Props = {
     onClose: ()=> void;
 };
 
+export type MealSlot = {
+    date: string,
+    dinner: {
+        courseType: string,
+        dinnerSlotId: number | null,
+    },
+    breakfast : {
+        breakfastSlotId: number | null,
+    },
+}
+
 
 export default function ReservationModal({
     mode,
@@ -22,22 +33,15 @@ export default function ReservationModal({
     reservation,
     onClose,
  }:Props){
-
     const [roomNumber, setRoomNumber] = useState(reservation?.roomNumber ?? "");
     const [adultCount, setAdultCount] = useState(reservation?.adultCount ?? 0);
     const [childMealCount, setChildMealCount] = useState(reservation?.childMealCount ?? 0);
     const [childNoMealCount, setChildNoMealCount] = useState(reservation?.childNoMealCount ?? 0);
     const [checkin, setChekin] = useState(reservation?.checkin ?? date);
-    const [checkout, setCheckout] = useState(reservation?.checkout ?? "");
+    const [checkout, setCheckout] = useState(reservation?.checkout ?? `${new Date(date).getFullYear()}-${new Date(date).getMonth() + 1}-${new Date(date).getDate() + 1}`);
     const [dietaryRestrictions, setDietaryRestrictions] = useState(reservation?.dietaryRestrictions ?? "");
     const [comment, setComment] = useState(reservation?.comment ?? "");
-    const [selectedDinnerSlots, setSelectedDinnerSlots] = useState<{
-        date: string,
-        courseType: string,
-        dinnerSlotId: number | null,
-        isComfirmed: boolean,
-        dinnerSlot: string
-    }[]>([]);
+    const [selectedMealSlots, setSelectedMealSlots] = useState<MealSlot[]>([]);
 
 
     const handleSave = async ()=>{
@@ -55,7 +59,7 @@ export default function ReservationModal({
                 checkout: new Date(checkout),
                 dietaryRestrictions: (dietaryRestrictions),
                 comment: (comment),
-                selectedDinnerSlots: (selectedDinnerSlots)
+                selectedMealSlots: (selectedMealSlots)
             }),
         });
         onClose();
@@ -161,9 +165,8 @@ export default function ReservationModal({
                     checkout = {checkout}
                     label = "食事"
                     stays = {reservation?.stays}
-                    selectedDinnerSlots={selectedDinnerSlots}
-                    setSelectedDinnerSlots = {setSelectedDinnerSlots}
-                    setCheckout = {setCheckout}
+                    selectedMealSlots={selectedMealSlots}
+                    setSelectedMealSlots = {setSelectedMealSlots}
                 />
             </div>
             <footer>

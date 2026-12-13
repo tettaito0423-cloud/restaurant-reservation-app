@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import {fetchSchedule, DinnerSlot} from '../../../../../../../lib/getTimetable'
 import DateSelecter from './DateSelecter';
 import DinnerSelecter from './DinnerSelecter';
+import { Stays } from '../../page';
+import { MealSlot } from '../ReservationModal';
 
 type Props = {
     mode: "create" | "detail";
@@ -9,29 +11,11 @@ type Props = {
     checkin: string;
     checkout: string;
     label: string;
-    stays?: {
-        dinnerId: number;
-        date: string;
-        courseType: CourseType;
-        dinnerStartAt: string;
-    }[]
-    selectedDinnerSlots: {
-        date: string;
-        courseType: string;
-        dinnerSlotId: number | null;
-        isComfirmed: boolean;
-        dinnerSlot: string;
-    }[];
-    setSelectedDinnerSlots: React.Dispatch<
-        React.SetStateAction<{
-            date: string;
-            courseType: string;
-            dinnerSlotId: number | null;
-            isComfirmed: boolean;
-            dinnerSlot: string;
-        }[]>
+    stays?: Stays[];
+    selectedMealSlots: MealSlot[];
+    setSelectedMealSlots: React.Dispatch<
+        React.SetStateAction<MealSlot[]>
     >;
-    setCheckout: (date: string) => void
 };
 
 type DinnerSlotData = {
@@ -49,24 +33,11 @@ export default function MealSchedule({
     checkout,
     label,
     stays,
-    selectedDinnerSlots,
-    setSelectedDinnerSlots,
-    setCheckout,
+    selectedMealSlots,
+    setSelectedMealSlots,
 }: Props) {
     const [courseType, setCourseType] = useState<CourseType>("FULL");
 
-    {/**checkoutの値をcheckinの翌日にする */}
-    const createTommorrow = (date: string) => {
-        const currentDate = new Date(date);
-        currentDate.setDate(currentDate.getDate() + 1);
-        const tommorrow = new Intl.DateTimeFormat("ja-JP", {
-            timeZone: "Asia/Tokyo",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-        }).format(currentDate).replace(/\//g, "-").replace(" ", "T");
-        setCheckout(String(tommorrow))
-    };
 
     {/**checkinとcheckoutから宿泊日全てを取得する処理 */}
     const [dates, setDates] = useState<string[]>([]);
@@ -93,7 +64,7 @@ export default function MealSchedule({
         setSelectedDate(dayArr[0]);
     };
 
-    {/**APIからデータを取得 */}
+    {/**APIからタイムテーブルデータを取得 */}
     const [dinnerSlotData, setDinnerSlotData] = useState<DinnerSlotData[]>([]);
     const getSchedule = async () => {
         const fromTo = [checkin, checkout]
@@ -113,27 +84,24 @@ export default function MealSchedule({
 
 
 
-    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null, isComfirmed: boolean, dinnerSlot: string) => {
-        setSelectedDinnerSlots((prev) => [
-            ...prev.filter((selectedDinnerSlot) =>
-                selectedDinnerSlot.date !== date
+    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null, breakfastSlotId: number | null) => {
+        setSelectedMealSlots((prev) => [
+            ...prev.filter((selectedMealSlot) =>
+                selectedMealSlot.date !== date
             ),{
                 date: date,
-                courseType: courseType,
-                dinnerSlotId: dinnerSlotId,
-                isComfirmed: isComfirmed,
-                dinnerSlot: dinnerSlot
+                dinner: {
+                    courseType: courseType,
+                    dinnerSlotId: dinnerSlotId,
+                },
+                breakfast: {
+                    breakfastSlotId: breakfastSlotId,
+                }
+                
             },
         ]);
     }
 
-
-    
-
-
-    useEffect(() => {
-        createTommorrow(date)
-    }, []);
 
 
     useEffect(() => {
@@ -159,7 +127,7 @@ export default function MealSchedule({
                 courseType = {courseType}
                 dinnerSlotData = {dinnerSlotData}
                 selectedDate = {selectedDate}
-                selectedDinnerSlots = {selectedDinnerSlots}
+                selectedMealSlots = {selectedMealSlots}
                 onChangeCourseType = {(value) => setCourseType(value)}
                 saveDinnerSlot = {saveDinnerSlot}
             />

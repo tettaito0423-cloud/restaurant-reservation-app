@@ -1,14 +1,10 @@
 import { CourseType } from "@prisma/client";
+import { Stays } from "../../page";
 
 type Props = {
     mode: "create" | "detail";
     dates: string[];
-    stays?: {
-        dinnerId: number;
-        date: string;
-        courseType: CourseType;
-        dinnerStartAt: string;
-    }[];
+    stays?: Stays[];
     selectedDate: string;
     onChangeSelectedDate: (value: string) => void;
 };
@@ -41,7 +37,7 @@ export default function DateSelecter({
             ) : (
                 <div>
                     {stays?.map((stay) =>
-                        <div key = {stay.dinnerId}>
+                        <div key = {stay.dinner.dinnerId}>
                             <label>{stay.date}</label>
                             <input
                                 type="radio"

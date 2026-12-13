@@ -5,13 +5,23 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {fetchSchedule, DinnerSlot} from '../../../../../lib/getTimetable'
 import {fetchReservation} from '../../../../../lib/getReservations'
-import DinnerManager from './DinnerManager'
-import NarrowDown from './NarrowDown'
 import CreateMealSlotModal from './CreateMealSlotModal'
 import ReservationModal from './components/ReservationModal'
-import { discoverValidationDepths } from 'next/dist/server/app-render/instant-validation/instant-validation';
-import { resolveSoa } from 'dns';
 import { CourseType } from '@prisma/client';
+
+export type Stays = {
+      stayId: number;
+      date: string;
+      dinner:{
+            dinnerId: number;
+            courseType: CourseType;
+            dinnerStartAt: string;
+      };
+      breakfast: {
+            breakfastId: number;
+            breakfastStartAt: string;
+      };
+}
 
 export type Reservation = {
       id: number;
@@ -23,12 +33,7 @@ export type Reservation = {
       childNoMealCount: number;
       dietaryRestrictions: string;
       comment: string;
-      stays: {
-            dinnerId: number;
-            date: string;
-            courseType: CourseType;
-            dinnerStartAt: string;
-      }[]
+      stays: Stays[];
 }
 
 
@@ -56,30 +61,45 @@ export default function Home() {
       const [reservations, setReservations] = useState<Reservation[]>([]);
       const getAllReservation = async ()=> {
             const reservationData = await fetchReservation(date);
-            console.log("reservationData", reservationData)
             const formattedReservations: Reservation[] = reservationData.map((reservation:any) => ({
                   id: reservation.reservation.id,
                   roomNumber: reservation.reservation.roomNumber,
                   adultCount: reservation.reservation.adultCount,
                   childMealCount: reservation.reservation.childMealCount,
                   childNoMealCount: reservation.reservation.childNoMealCount,
-                  checkin: reservation.reservation.checkin,
-                  checkout: reservation.reservation.checkout,
+                  checkin: reservation.reservation.checkin.replace(/-/g, "/").split("T")[0],
+                  checkout: reservation.reservation.checkout.replace(/-/g, "/").split("T")[0],
                   dietaryRestrictions: reservation.reservation.dietaryRestrictions,
                   comment: reservation.reservation.comment,
                   isComfirmed: reservation.dinners.isComfirmed,
                   dinnerSlotId: reservation.dinners.dinnerSlotId,
                   stays: reservation.reservation.stays.map((item: any) => {
                         return{
-                              dinnerId: item.dinners.id,
+                              stayId: item.id,
                               date: new Date(item.date).toLocaleDateString("ja-JP"),
-                              courseType: item.dinners.courseType,
-                              dinnerStartAt: item.dinners.dinnerSlot
-                                    ? new Date(item.dinners.dinnerSlot.dinnerStartAt).toLocaleTimeString("ja-JP", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                    })
-                                    : null, 
+                              dinner: {
+                                    dinnerId: item.dinners.id,
+                                    courseType: item.dinners.courseType,
+                                    dinnerStartAt: item.dinners.dinnerSlot ?
+                                          new Date(item.dinners.dinnerSlot.dinnerStartAt).toLocaleTimeString(
+                                                "ja-JP", 
+                                                {
+                                                      hour: "2-digit",
+                                                      minute: "2-digit",
+                                                }
+                                          ) : null, 
+                              },
+                              breakfast: {
+                                    breakfastId: item.breakfast.id,
+                                    breakfastStartAt: item.breakfast.breakfastSlot ?
+                                          new Date(item.breakfast.breakfastSlot.breakfastStartAt).toLocaleTimeString(
+                                                "ja-JP", 
+                                                {
+                                                      hour: "2-digit",
+                                                      minute: "2-digit",
+                                                }
+                                          ) : null,
+                              },
                         }
                   }),
             }));
@@ -90,9 +110,9 @@ export default function Home() {
             if (mealType === "both") {
                   return true;
             } else if (mealType === "dinner") {
-                  return reservation.stays.some((stay) => stay.courseType !== null);
+                  return reservation.stays.some((stay) => stay.dinner.courseType !== null);
             } else {
-                  return reservation.stays.some((stay) => stay.courseType === null);
+                  return reservation.stays.some((stay) => stay.dinner.courseType === null);
             }
       })
 
@@ -201,12 +221,12 @@ export default function Home() {
                                                             <td>{reservation.childNoMealCount}</td>
                                                             {reservation.stays.filter((stay) => 
                                                                   stay.date.replace(/\//g, "-") === date).map((item) => 
-                                                                        item.courseType === "FULL" ?(
-                                                                              <td   key = {item.dinnerId}>
+                                                                        item.dinner.courseType === "FULL" ?(
+                                                                              <td   key = {item.dinner.dinnerId}>
                                                                                     フル
                                                                               </td>
                                                                         ) : (
-                                                                              <td   key = {item.dinnerId}>
+                                                                              <td   key = {item.dinner.dinnerId}>
                                                                                     ハーフ
                                                                               </td>
                                                                         )
@@ -214,8 +234,8 @@ export default function Home() {
                                                             }
                                                             {reservation.stays.filter((stay) => 
                                                                   stay.date.replace(/\//g, "-") === date).map((item) =>
-                                                                        <td   key = {item.dinnerId}>
-                                                                              {item.dinnerStartAt}
+                                                                        <td   key = {item.dinner.dinnerId}>
+                                                                              {item.dinner.dinnerStartAt}
                                                                         </td>
                                                             )}
                                                             <td>{reservation.dietaryRestrictions}</td>
