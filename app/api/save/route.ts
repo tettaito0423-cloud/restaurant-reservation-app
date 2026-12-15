@@ -3,30 +3,59 @@ import { prisma } from "@/lib/prisma";
 
 
 export async function POST(req: Request) {
-  const {date, slots} =await req.json();
+  
+  const {date, dinnerSlots, breakfastSlots} =await req.json();
+  const nextDateObj = new Date(`${date}T00:00:00`);
+  nextDateObj.setDate(nextDateObj.getDate() + 1);
+  const nextDate = [
+    nextDateObj.getFullYear(),
+    String(nextDateObj.getMonth() + 1).padStart(2, "0"),
+    String(nextDateObj.getDate()).padStart(2, "0")
+  ].join("-");
+
+
 
   //既存データを削除
-  const startDate = new Date(`${date}T00:00:00+09:00`);
-  const endDate = new Date(`${date}T23:59:59.999+09:00`);
-  endDate.setDate(endDate.getDate() + 1);
+  const startDinnerDate = new Date(`${date}T00:00:00+09:00`);
+  const endDinnerDate = new Date(`${date}T00:00:00+09:00`);
+  endDinnerDate.setDate(endDinnerDate.getDate() + 1);
   await prisma.dinnerSlot.deleteMany({
     where:{
       dinnerStartAt:{
-        gte: startDate,
-        lt: endDate,
+        gte: startDinnerDate,
+        lt: endDinnerDate,
       }
     }
   });
+  const startBreakfastDate = new Date(`${nextDate}T00:00:00+09:00`);
+  const endBreakfastDate = new Date(`${nextDate}T00:00:00+09:00`);
+  endDinnerDate.setDate(endDinnerDate.getDate() + 1);
+  await prisma.breakfastSlot.deleteMany({
+    where: {
+      breakfastStartAt: {
+        gte: startBreakfastDate,
+        lt: endBreakfastDate,
+      }
+    }
+  })
+
+  
 
   //データを登録
-  //フルコースのスケジュールを登録したら自動でハーフコース（18:15）も作らる。
-  const data = slots.map((time:string)=>({
+  const dinnerData = dinnerSlots.map((time: string) => ({
     dinnerStartAt: new Date(`${date}T${time}:00`),
   }))
-  const result = await prisma.dinnerSlot.createMany({
-    data,
+  const breakfastData = breakfastSlots.map((time: string) => ({
+    breakfastStartAt: new Date(`${nextDate}T${time}:00`)
+  }))
+  await prisma.dinnerSlot.createMany({
+    data: dinnerData,
   });
-  return NextResponse.json(result);
+  await prisma.breakfastSlot.createMany({
+    data: breakfastData,
+  });
+
+  return Response.json({ message: "保存しました" });
 }
 
 
@@ -37,12 +66,25 @@ export async function GET(req: Request){
   const dates = datesParams ? datesParams.split(","): [];
   const startDate = 0; 
   const endDate = 1;
+  const japanTime = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const formatJapanTime = (date: Date) => {
+    return japanTime.format(date);
+  };
 
 
   if(dates.length === 0){
     return NextResponse.json([]);
-  }else if(dates.length === 1){
-    const start = new Date(dates[0]);
+
+  } else if (dates.length === 1) {
+    const start = new Date(dates[startDate]);
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
     const foundData = await prisma.dinnerSlot.findMany({
@@ -55,22 +97,15 @@ export async function GET(req: Request){
     })
     const result = foundData.map((item) =>{
       const date = new Date(item.dinnerStartAt);
-      const japanTime = new Intl.DateTimeFormat("ja-JP", {
-        timeZone: "Asia/Tokyo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      }).format(date).replace(/\//g, "-").replace(" ", "T");
+      const time = formatJapanTime(date);
       return {
         ...item,
-        dinnerStartAt: japanTime,
+        dinnerStartAt: time,
       };
     });
     return NextResponse.json(result);
-  }else{
+
+  } else {
     const foundData = await prisma.dinnerSlot.findMany({
       where: {
         dinnerStartAt: {
@@ -81,18 +116,10 @@ export async function GET(req: Request){
     });
     const result = foundData.map((item) =>{
       const date = new Date(item.dinnerStartAt);
-      const japanTime = new Intl.DateTimeFormat("ja-JP", {
-        timeZone: "Asia/Tokyo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      }).format(date).replace(/\//g, "-").replace(" ", "T");
+      const time = formatJapanTime(date);
       return {
         ...item,
-        dinnerStartAt: japanTime,
+        dinnerStartAt: time,
       };
     });
     return NextResponse.json(result);

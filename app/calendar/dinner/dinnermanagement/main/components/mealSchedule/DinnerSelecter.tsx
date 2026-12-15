@@ -79,7 +79,7 @@ export default function DinnerSelecter({
                                                             selectedDinnerSlot.dinner.courseType === "FULL" && selectedDinnerSlot.dinner.dinnerSlotId === item.id
                                                         )}
                                                         onChange = {() => {
-                                                            saveDinnerSlot?.(selectedDate, "FULL", item.id)
+                                                            saveDinnerSlot?.(selectedDate, "FULL", item.id, 1)
                                                         }}
                                                     />{item.dinnerStartAt.split("T")[1]}
                                                 </label>
@@ -94,7 +94,7 @@ export default function DinnerSelecter({
                                                         selectedDinnerSlot.dinner.dinnerSlotId === null
                                                 )}
                                                 onChange={() => 
-                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null)
+                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null, 1)
                                                 }
                                             />時間未定
                                         </label>
@@ -116,7 +116,7 @@ export default function DinnerSelecter({
                                                             selectedDinnerSlot.dinner.courseType === "HALF" && selectedDinnerSlot.dinner.dinnerSlotId === item.id
                                                         )}
                                                         onChange = {(e) => {
-                                                            saveDinnerSlot?.(selectedDinnerSlot.date, "HALF", item.id)
+                                                            saveDinnerSlot?.(selectedDinnerSlot.date, "HALF", item.id, 1)
                                                         }}
                                                     />{item.dinnerStartAt.split("T")[1]}
                                                 </label>
@@ -131,7 +131,7 @@ export default function DinnerSelecter({
                                                         selectedDinnerSlot.dinner.dinnerSlotId === null
                                                 )}
                                                 onChange={() => 
-                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null)
+                                                    saveDinnerSlot?.(selectedDinnerSlot.date, "FULL", null, 1)
                                                 }
                                             />時間未定
                                         </label>

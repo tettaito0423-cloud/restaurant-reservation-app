@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import {fetchSchedule, DinnerSlot} from '../../../../../../../lib/getTimetable'
+import {fetchSchedule, MealData} from '../../../../../../../lib/getTimetable'
 import DateSelecter from './DateSelecter';
 import DinnerSelecter from './DinnerSelecter';
 import { Stays } from '../../page';
@@ -96,8 +96,7 @@ export default function MealSchedule({
                 },
                 breakfast: {
                     breakfastSlotId: breakfastSlotId,
-                }
-                
+                },   
             },
         ]);
     }

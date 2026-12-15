@@ -7,7 +7,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from './modal';
-import {fetchSchedule, DinnerSlot} from '../lib/getTimetable'
+import {fetchSchedule, MealData} from '../lib/getTimetable'
 
 
 export default function Home() {
@@ -22,12 +22,13 @@ export default function Home() {
   const getSchedule = async ()=> {
     if(firstAndLastDays.length === 2){
       const data = await fetchSchedule(firstAndLastDays);
+      console.log("data", data)
       const formattedData = data.map((item: any) => ({
         id: item.id,
         dinnerStartAt: item.dinnerStartAt,
       }));
       const filteredData = formattedData.filter((item:any) => (
-        item.dinnerStartAt.split("T")[1] !== "18:15"
+        item.dinner.dinnerStartAt.split(" ")[1] !== "18:15"
       ));
       const events = filteredData.map((item:any) => ({
         start: item.dinnerStartAt
