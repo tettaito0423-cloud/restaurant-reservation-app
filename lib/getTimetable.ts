@@ -16,6 +16,7 @@ export type MealData = {
 export const fetchSchedule = async (dates:string[]) => {
   const res = await fetch(`/api/save?dates=${dates.join(",")}`);
   const json = await res.json();
+  console.log("json", json)
   const formattedJson: MealData[] = json.map((item: any) => ({
     date: item.dinnerStartAt.split(" ")[0],
     dinner: {
@@ -23,6 +24,5 @@ export const fetchSchedule = async (dates:string[]) => {
       dinnerStartAt: item.dinnerStartAt,
     }
   }))
-  console.log("formattedJson", formattedJson)
   return formattedJson
 };

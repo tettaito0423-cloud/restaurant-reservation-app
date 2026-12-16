@@ -24,14 +24,15 @@ export default function Home() {
       const data = await fetchSchedule(firstAndLastDays);
       console.log("data", data)
       const formattedData = data.map((item: any) => ({
-        id: item.id,
-        dinnerStartAt: item.dinnerStartAt,
+        id: item.dinner.id,
+        dinnerStartAt: item.dinner.dinnerStartAt,
       }));
+      console.log("formattedData", formattedData)
       const filteredData = formattedData.filter((item:any) => (
-        item.dinner.dinnerStartAt.split(" ")[1] !== "18:15"
+        item.dinnerStartAt.split(" ")[1] !== "18:15"
       ));
       const events = filteredData.map((item:any) => ({
-        start: item.dinnerStartAt
+        start: item.dinnerStartAt.replace(/\//g, "-").replace(" ", "T"),
       }));
       setEvents(events)
     }

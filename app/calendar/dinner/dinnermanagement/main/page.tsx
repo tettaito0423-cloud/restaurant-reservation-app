@@ -3,7 +3,7 @@ import styles from './DinnerManager.module.css';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {fetchSchedule, DinnerSlot} from '../../../../../lib/getTimetable'
+import {fetchSchedule, MealData} from '../../../../../lib/getTimetable'
 import {fetchReservation} from '../../../../../lib/getReservations'
 import CreateMealSlotModal from './CreateMealSlotModal'
 import ReservationModal from './components/ReservationModal'
@@ -50,7 +50,7 @@ export default function Home() {
       const [selectedReservation, setSelectedReservation] = useState<Reservation | undefined>();
 
 
-      const [dinnerSlotData, setDinnerSlotData] = useState<DinnerSlot[]>([]);
+      const [dinnerSlotData, setDinnerSlotData] = useState<MealData[]>([]);
       const getSchedule = async ()=> {
             const schedule = await fetchSchedule(dates);
             setDinnerSlotData(schedule);
@@ -119,9 +119,9 @@ export default function Home() {
 
       useEffect(() => {
             getSchedule()
-            dinnerSlotData.map((e)=>{
-                  setSelectedDinnerSlotId([...selectedDinnerSlotIds, e.id])
-            });
+            dinnerSlotData.map((e)=> e.dinnerSlots.map((item: any) => {
+                  setSelectedDinnerSlotId([...selectedDinnerSlotIds, item.dinnerSlotId])
+            }));
       }, []);
 
       useEffect(() => {
@@ -184,11 +184,16 @@ export default function Home() {
                                     </div>
                                     {mealType === "dinner" &&(
                                           <div>
-                                                {dinnerSlotData.map((dinnerSlot) =>
-                                                      <div key = {dinnerSlot.id}>
-                                                            <button className={`${styles.btn} ${styles.btnLine}`}>
-                                                                  {dinnerSlot.dinnerStartAt.split("T")[1]}
-                                                            </button>
+                                                {dinnerSlotData.map((data) =>
+                                                      <div key = {data.date}>
+                                                            {data.dinnerSlots.map((dinnerSlot) => 
+                                                                  <div>
+                                                                        <button className={`${styles.btn} ${styles.btnLine}`}>
+                                                                              {dinnerSlot.dinnerStartAt.split("T")[1]}
+                                                                        </button>
+                                                                  </div>
+                                                            )}
+                                                            
                                                       </div>
                                                 )}
                                           </div>

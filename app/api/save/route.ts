@@ -83,6 +83,7 @@ export async function GET(req: Request){
   if(dates.length === 0){
     return NextResponse.json([]);
 
+
   } else if (dates.length === 1) {
     const start = new Date(dates[startDate]);
     const end = new Date(start);
@@ -95,15 +96,11 @@ export async function GET(req: Request){
         }
       }
     })
-    const result = foundData.map((item) =>{
-      const date = new Date(item.dinnerStartAt);
-      const time = formatJapanTime(date);
-      return {
-        ...item,
-        dinnerStartAt: time,
-      };
-    });
-    return NextResponse.json(result);
+    const groupedData = Object.groupBy(foundData, (data) => 
+      formatJapanTime(data.dinnerStartAt).split(" ")[0]
+    );
+    return NextResponse.json(groupedData);
+
 
   } else {
     const foundData = await prisma.dinnerSlot.findMany({
@@ -114,14 +111,11 @@ export async function GET(req: Request){
         },
       },
     });
-    const result = foundData.map((item) =>{
-      const date = new Date(item.dinnerStartAt);
-      const time = formatJapanTime(date);
-      return {
-        ...item,
-        dinnerStartAt: time,
-      };
-    });
-    return NextResponse.json(result);
+    console.log("foundData", foundData)
+    const groupedData = Object.groupBy(foundData, (data) => 
+      formatJapanTime(data.dinnerStartAt).split(" ")[0]
+    );
+    console.log("groupedData", groupedData)
+    return NextResponse.json(groupedData);
   }
 }
