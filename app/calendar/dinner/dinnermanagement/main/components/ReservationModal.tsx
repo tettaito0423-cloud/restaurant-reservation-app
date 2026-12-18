@@ -21,9 +21,6 @@ export type MealSlot = {
         courseType: string,
         dinnerSlotId: number | null,
     },
-    breakfast : {
-        breakfastSlotId: number | null,
-    },
 }
 
 

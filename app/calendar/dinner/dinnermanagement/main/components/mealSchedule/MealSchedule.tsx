@@ -18,10 +18,6 @@ type Props = {
     >;
 };
 
-type DinnerSlotData = {
-    date: string;
-    dinnerSlots: DinnerSlot[];
-}
 
 type CourseType = "FULL" | "HALF";
 
@@ -65,26 +61,16 @@ export default function MealSchedule({
     };
 
     {/**APIからタイムテーブルデータを取得 */}
-    const [dinnerSlotData, setDinnerSlotData] = useState<DinnerSlotData[]>([]);
+    const [mealData, setMealData] = useState<MealData[]>([]);
     const getSchedule = async () => {
         const fromTo = [checkin, checkout]
         const schedule = await fetchSchedule(fromTo);
-        const result = Object.groupBy(
-            schedule,
-            (element) => (
-                `${String(new Date(element.dinnerStartAt).getFullYear())}/${String(new Date(element.dinnerStartAt).getMonth() + 1)}/${String(new Date(element.dinnerStartAt).getDate())}`
-            )
-        ); 
-        const item = Object.entries(result).map(([key, value]) => ({
-            date: key,
-            dinnerSlots: value ?? []
-        }));
-        setDinnerSlotData(item);
+        setMealData(schedule);
     };
 
 
 
-    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null, breakfastSlotId: number | null) => {
+    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null) => {
         setSelectedMealSlots((prev) => [
             ...prev.filter((selectedMealSlot) =>
                 selectedMealSlot.date !== date
@@ -94,9 +80,6 @@ export default function MealSchedule({
                     courseType: courseType,
                     dinnerSlotId: dinnerSlotId,
                 },
-                breakfast: {
-                    breakfastSlotId: breakfastSlotId,
-                },   
             },
         ]);
     }
@@ -124,7 +107,7 @@ export default function MealSchedule({
                 mode = {mode}
                 stays = {stays}
                 courseType = {courseType}
-                dinnerSlotData = {dinnerSlotData}
+                mealData = {mealData}
                 selectedDate = {selectedDate}
                 selectedMealSlots = {selectedMealSlots}
                 onChangeCourseType = {(value) => setCourseType(value)}

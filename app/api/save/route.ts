@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import ReservationDateField from "@/app/calendar/dinner/dinnermanagement/main/components/fields/ReservationDateField";
 
 
 export async function POST(req: Request) {
@@ -81,10 +82,11 @@ export async function GET(req: Request){
 
 
   if(dates.length === 0){
+
     return NextResponse.json([]);
 
-
   } else if (dates.length === 1) {
+
     const start = new Date(dates[startDate]);
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
@@ -99,10 +101,25 @@ export async function GET(req: Request){
     const groupedData = Object.groupBy(foundData, (data) => 
       formatJapanTime(data.dinnerStartAt).split(" ")[0]
     );
-    return NextResponse.json(groupedData);
-
+    const moldedData = Object.entries(groupedData ?? {}).map(
+      ([date, dinnerSlots]) => ({
+        date,
+        dinnerSlots,
+      })
+    );
+    const result = moldedData.map((data: any) => {
+      return {
+        date: data.date,
+        dinnerSlots: data.dinnerSlots.map((item: any) => ({
+          dinnerSlotId: item.id,
+          dinnerStartAt: formatJapanTime(item.dinnerStartAt),
+        }))
+      }
+    })
+    return NextResponse.json(result);
 
   } else {
+
     const foundData = await prisma.dinnerSlot.findMany({
       where: {
         dinnerStartAt: {
@@ -111,11 +128,24 @@ export async function GET(req: Request){
         },
       },
     });
-    console.log("foundData", foundData)
     const groupedData = Object.groupBy(foundData, (data) => 
       formatJapanTime(data.dinnerStartAt).split(" ")[0]
     );
-    console.log("groupedData", groupedData)
-    return NextResponse.json(groupedData);
+    const moldedData = Object.entries(groupedData ?? {}).map(
+      ([date, dinnerSlots]) => ({
+        date,
+        dinnerSlots,
+      })
+    );
+    const result = moldedData.map((data: any) => {
+      return {
+        date: data.date,
+        dinnerSlots: data.dinnerSlots.map((item: any) => ({
+          dinnerSlotId: item.id,
+          dinnerStartAt: formatJapanTime(item.dinnerStartAt),
+        }))
+      }
+    });
+    return NextResponse.json(result);
   }
 }

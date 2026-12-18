@@ -21,7 +21,7 @@ export default function DateSelecter({
             {mode === "create" ? (
                 <div>
                     {dates.map((date) => 
-                        <div>
+                        <div key={date}>
                             <label>{date}</label>
                             <input 
                                 type="radio"

@@ -50,10 +50,10 @@ export default function Home() {
       const [selectedReservation, setSelectedReservation] = useState<Reservation | undefined>();
 
 
-      const [dinnerSlotData, setDinnerSlotData] = useState<MealData[]>([]);
+      const [mealData, setMealData] = useState<MealData[]>([]);
       const getSchedule = async ()=> {
             const schedule = await fetchSchedule(dates);
-            setDinnerSlotData(schedule);
+            setMealData(schedule);
       };
       
 
@@ -119,7 +119,7 @@ export default function Home() {
 
       useEffect(() => {
             getSchedule()
-            dinnerSlotData.map((e)=> e.dinnerSlots.map((item: any) => {
+            mealData.map((e)=> e.dinnerSlots.map((item: any) => {
                   setSelectedDinnerSlotId([...selectedDinnerSlotIds, item.dinnerSlotId])
             }));
       }, []);
@@ -144,7 +144,7 @@ export default function Home() {
                         </button>
                   </div>
 
-                  {dinnerSlotData.length > 0 &&(
+                  {mealData.length > 0 &&(
                         <div>
                               <div>
                                     <button
@@ -184,12 +184,12 @@ export default function Home() {
                                     </div>
                                     {mealType === "dinner" &&(
                                           <div>
-                                                {dinnerSlotData.map((data) =>
+                                                {mealData.map((data) =>
                                                       <div key = {data.date}>
                                                             {data.dinnerSlots.map((dinnerSlot) => 
-                                                                  <div>
+                                                                  <div key={dinnerSlot.dinnerSlotId}>
                                                                         <button className={`${styles.btn} ${styles.btnLine}`}>
-                                                                              {dinnerSlot.dinnerStartAt.split("T")[1]}
+                                                                              {dinnerSlot.dinnerStartAt.split(" ")[1]}
                                                                         </button>
                                                                   </div>
                                                             )}
@@ -253,7 +253,7 @@ export default function Home() {
 
                   )}
                   
-                  {dinnerSlotData.length === 0 &&(
+                  {mealData.length === 0 &&(
                         <div>
                               <button onClick={()=>setModalType('mealSlot')}>
                               新規作成

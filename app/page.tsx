@@ -21,20 +21,15 @@ export default function Home() {
 
   const getSchedule = async ()=> {
     if(firstAndLastDays.length === 2){
-      const data = await fetchSchedule(firstAndLastDays);
-      console.log("data", data)
-      const formattedData = data.map((item: any) => ({
-        id: item.dinner.id,
-        dinnerStartAt: item.dinner.dinnerStartAt,
-      }));
-      console.log("formattedData", formattedData)
-      const filteredData = formattedData.filter((item:any) => (
-        item.dinnerStartAt.split(" ")[1] !== "18:15"
-      ));
-      const events = filteredData.map((item:any) => ({
-        start: item.dinnerStartAt.replace(/\//g, "-").replace(" ", "T"),
-      }));
-      setEvents(events)
+      const mealData = await fetchSchedule(firstAndLastDays);
+      const filteredData = mealData.flatMap((item: any) => 
+        item.dinnerSlots.filter((dinnerSlot: any) => 
+          !dinnerSlot.dinnerStartAt.includes("18:15")
+        ).map((dinnerSlot: any) =>({
+          start: dinnerSlot.dinnerStartAt.replace(/\//g, "-").replace(" ", "T"),
+        }))
+      );
+      setEvents(filteredData)
     }
   };
 
