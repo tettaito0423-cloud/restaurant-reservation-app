@@ -12,8 +12,8 @@ type Props = {
     checkout: string;
     label: string;
     stays?: Stays[];
-    selectedMealSlots: MealSlot[];
-    setSelectedMealSlots: React.Dispatch<
+    selectedDinnerSlots: MealSlot[];
+    setSelectedDinnerSlots: React.Dispatch<
         React.SetStateAction<MealSlot[]>
     >;
 };
@@ -29,8 +29,8 @@ export default function MealSchedule({
     checkout,
     label,
     stays,
-    selectedMealSlots,
-    setSelectedMealSlots,
+    selectedDinnerSlots,
+    setSelectedDinnerSlots,
 }: Props) {
     const [courseType, setCourseType] = useState<CourseType>("FULL");
 
@@ -71,9 +71,9 @@ export default function MealSchedule({
 
 
     const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null) => {
-        setSelectedMealSlots((prev) => [
-            ...prev.filter((selectedMealSlot) =>
-                selectedMealSlot.date !== date
+        setSelectedDinnerSlots((prev) => [
+            ...prev.filter((selectedDinnerSlot) =>
+                selectedDinnerSlot.date !== date
             ),{
                 date: date,
                 dinner: {
@@ -109,7 +109,7 @@ export default function MealSchedule({
                 courseType = {courseType}
                 mealData = {mealData}
                 selectedDate = {selectedDate}
-                selectedMealSlots = {selectedMealSlots}
+                selectedDinnerSlots = {selectedDinnerSlots}
                 onChangeCourseType = {(value) => setCourseType(value)}
                 saveDinnerSlot = {saveDinnerSlot}
             />

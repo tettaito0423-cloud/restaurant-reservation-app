@@ -18,8 +18,8 @@ type Props = {
 export type MealSlot = {
     date: string,
     dinner: {
-        courseType: string,
-        dinnerSlotId: number | null,
+        courseType?: string,
+        dinnerSlotId?: number | null,
     },
 }
 
@@ -38,7 +38,7 @@ export default function ReservationModal({
     const [checkout, setCheckout] = useState(reservation?.checkout ?? `${new Date(date).getFullYear()}-${new Date(date).getMonth() + 1}-${new Date(date).getDate() + 1}`);
     const [dietaryRestrictions, setDietaryRestrictions] = useState(reservation?.dietaryRestrictions ?? "");
     const [comment, setComment] = useState(reservation?.comment ?? "");
-    const [selectedMealSlots, setSelectedMealSlots] = useState<MealSlot[]>([]);
+    const [selectedDinnerSlots, setSelectedDinnerSlots] = useState<MealSlot[]>([]);
 
 
     const handleSave = async ()=>{
@@ -56,7 +56,6 @@ export default function ReservationModal({
                 checkout: new Date(checkout),
                 dietaryRestrictions: (dietaryRestrictions),
                 comment: (comment),
-                selectedMealSlots: (selectedMealSlots)
             }),
         });
         onClose();
@@ -162,8 +161,8 @@ export default function ReservationModal({
                     checkout = {checkout}
                     label = "食事"
                     stays = {reservation?.stays}
-                    selectedMealSlots={selectedMealSlots}
-                    setSelectedMealSlots = {setSelectedMealSlots}
+                    selectedDinnerSlots={selectedDinnerSlots}
+                    setSelectedDinnerSlots = {setSelectedDinnerSlots}
                 />
             </div>
             <footer>

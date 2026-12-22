@@ -13,7 +13,7 @@ type Props = {
 
     mealData: MealData[];
 
-    selectedMealSlots: MealSlot[];
+    selectedDinnerSlots: MealSlot[];
 
     onChangeCourseType?: (value: CourseType) => void;
     saveDinnerSlot?: (date: string ,courseType: string, dinnerSlotId: number | null) => void;
@@ -25,7 +25,7 @@ export default function DinnerSelecter({
     mealData,
     courseType,
     selectedDate,
-    selectedMealSlots,
+    selectedDinnerSlots,
     onChangeCourseType,
     saveDinnerSlot,
 }: Props) {
@@ -39,10 +39,14 @@ export default function DinnerSelecter({
                             <label>フルコース</label>
                             <input
                                 type="radio"
-                                checked = {courseType === "FULL"}
+                                checked = {
+                                    selectedDinnerSlots.some((data) =>
+                                        data.date === selectedDate && data.dinner.courseType === "FULL"
+                                    )
+                                }
                                 value = {"FULL"}
                                 onChange = {() =>
-                                    onChangeCourseType?.("FULL")
+                                    saveDinnerSlot?.(selectedDate, "FULL", null)
                                 }
                             />
                             <label>ハーフコース</label>
@@ -71,8 +75,8 @@ export default function DinnerSelecter({
                                                     name = "dinnerSlot"
                                                     value = {dinnerSlot.dinnerSlotId}
                                                     checked = {
-                                                        selectedMealSlots.some((selectedMealSlot) =>
-                                                            selectedMealSlot.dinner.courseType === "FULL" && selectedMealSlot.dinner.dinnerSlotId === dinnerSlot.dinnerSlotId
+                                                        selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                            selectedDinnerSlot.dinner.courseType === "FULL" && selectedDinnerSlot.dinner.dinnerSlotId === dinnerSlot.dinnerSlotId
                                                         )
                                                     }
                                                     onChange = {() => {
@@ -86,8 +90,8 @@ export default function DinnerSelecter({
                                             type='radio'
                                             name = "dinnerSlot"
                                             checked = {
-                                                selectedMealSlots.some((selectedMealSlot) =>
-                                                    selectedMealSlot.dinner.courseType == "FULL" && selectedMealSlot.dinner.dinnerSlotId === null
+                                                selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                    selectedDinnerSlot.dinner.courseType == "FULL" && selectedDinnerSlot.dinner.dinnerSlotId === null
                                                 )
                                             }
                                             onChange = {() =>{
@@ -107,8 +111,8 @@ export default function DinnerSelecter({
                                                     name = "dinnerSlot"
                                                     value = {dinnerSlot.dinnerSlotId}
                                                     checked = {
-                                                        selectedMealSlots.some((selectedMealSlot) =>
-                                                            selectedMealSlot.dinner.courseType === "HALF" && selectedMealSlot.dinner.dinnerSlotId === dinnerSlot.dinnerSlotId
+                                                        selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                            selectedDinnerSlot.dinner.courseType === "HALF" && selectedDinnerSlot.dinner.dinnerSlotId === dinnerSlot.dinnerSlotId
                                                         )
                                                     }
                                                     onChange = {() => {
@@ -122,8 +126,8 @@ export default function DinnerSelecter({
                                             type='radio'
                                             name = "dinnerSlot"
                                             checked = {
-                                                selectedMealSlots.some((selectedMealSlot) =>
-                                                    selectedMealSlot.dinner.courseType == "HALF" && selectedMealSlot.dinner.dinnerSlotId === null
+                                                selectedDinnerSlots.some((selectedDinnerSlot) =>
+                                                    selectedDinnerSlot.dinner.courseType == "HALF" && selectedDinnerSlot.dinner.dinnerSlotId === null
                                                 )
                                             }
                                             onChange = {() =>{
