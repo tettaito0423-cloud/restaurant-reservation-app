@@ -70,7 +70,7 @@ export default function MealSchedule({
 
 
 
-    const saveDinnerSlot = (date: string ,courseType: string, dinnerSlotId: number | null) => {
+    const saveDinnerSlot = (date: string ,courseType: CourseType, dinnerSlotId: number | null) => {
         setSelectedDinnerSlots((prev) => [
             ...prev.filter((selectedDinnerSlot) =>
                 selectedDinnerSlot.date !== date
@@ -84,7 +84,7 @@ export default function MealSchedule({
         ]);
     }
 
-
+    
 
     useEffect(() => {
         if(!checkout)return;

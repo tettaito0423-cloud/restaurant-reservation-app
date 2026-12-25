@@ -7,6 +7,7 @@ import ReservationNumberField from "./fields/ReservationNumberField";
 import ReservationDateField from "./fields/ReservationDateField";
 import MealSchedule from './mealSchedule/MealSchedule';
 import { Reservation } from '../page';
+import { CourseType } from '@prisma/client';
 
 type Props = {
     date: string;
@@ -18,7 +19,7 @@ type Props = {
 export type MealSlot = {
     date: string,
     dinner: {
-        courseType?: string,
+        courseType?: CourseType,
         dinnerSlotId?: number | null,
     },
 }

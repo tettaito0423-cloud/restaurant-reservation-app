@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { CourseType } from "@prisma/client";
 import { discoverValidationDepths } from "next/dist/server/app-render/instant-validation/instant-validation";
 import { Stays } from "../../page";
@@ -16,7 +17,7 @@ type Props = {
     selectedDinnerSlots: MealSlot[];
 
     onChangeCourseType?: (value: CourseType) => void;
-    saveDinnerSlot?: (date: string ,courseType: string, dinnerSlotId: number | null) => void;
+    saveDinnerSlot?: (date: string ,courseType: CourseType, dinnerSlotId: number | null) => void;
 };
 
 export default function DinnerSelecter({
@@ -29,6 +30,19 @@ export default function DinnerSelecter({
     onChangeCourseType,
     saveDinnerSlot,
 }: Props) {
+
+useEffect(() => {
+    const selectedDinner = selectedDinnerSlots.find(
+        (item) => item.date === selectedDate
+    );
+
+    if (selectedDinner) {
+        onChangeCourseType?.(selectedDinner.dinner.courseType ?? "FULL");
+    } else {
+        onChangeCourseType?.("FULL");
+    }
+}, [selectedDate]);
+
     return(
         <div>
             {mode === "create" ? (
@@ -40,19 +54,19 @@ export default function DinnerSelecter({
                             <input
                                 type="radio"
                                 checked = {
-                                    selectedDinnerSlots.some((data) =>
-                                        data.date === selectedDate && data.dinner.courseType === "FULL"
-                                    )
+                                    courseType === "FULL"
                                 }
                                 value = {"FULL"}
                                 onChange = {() =>
-                                    saveDinnerSlot?.(selectedDate, "FULL", null)
+                                    onChangeCourseType?.("FULL")
                                 }
                             />
                             <label>ハーフコース</label>
                             <input
                                 type="radio"
-                                checked = {courseType === "HALF"}
+                                checked = {
+                                    courseType === "HALF"
+                                }
                                 value = {"HALF"}
                                 onChange = {() => 
                                     onChangeCourseType?.("HALF")
@@ -80,7 +94,7 @@ export default function DinnerSelecter({
                                                         )
                                                     }
                                                     onChange = {() => {
-                                                        saveDinnerSlot?.(selectedDate, "FULL", dinnerSlot.dinnerSlotId)
+                                                        saveDinnerSlot?.(selectedDate, courseType, dinnerSlot.dinnerSlotId)
                                                     }}
                                                 />{dinnerSlot.dinnerStartAt.split(" ")[1]}
                                             </div>
@@ -95,7 +109,7 @@ export default function DinnerSelecter({
                                                 )
                                             }
                                             onChange = {() =>{
-                                                saveDinnerSlot?.(selectedDate, "FULL", null)
+                                                saveDinnerSlot?.(selectedDate, courseType, null)
                                             }}
                                         />時間未定
                                     </div>
@@ -116,7 +130,7 @@ export default function DinnerSelecter({
                                                         )
                                                     }
                                                     onChange = {() => {
-                                                        saveDinnerSlot?.(selectedDate, "HALF", dinnerSlot.dinnerSlotId)
+                                                        saveDinnerSlot?.(selectedDate, courseType, dinnerSlot.dinnerSlotId)
                                                     }}
                                                 />{dinnerSlot.dinnerStartAt.split(" ")[1]}
                                             </div>
@@ -131,7 +145,7 @@ export default function DinnerSelecter({
                                                 )
                                             }
                                             onChange = {() =>{
-                                                saveDinnerSlot?.(selectedDate, "HALF", null)
+                                                saveDinnerSlot?.(selectedDate, courseType, null)
                                             }}
                                         />時間未定
                                     </div>
