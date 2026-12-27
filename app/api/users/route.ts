@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request){
     const { searchParams } = new URL(req.url);
-    const date = searchParams.get("date")
+    const date = searchParams.get("date");
 
     const foundData = await prisma.stay.findMany({
         where: {
@@ -77,5 +77,6 @@ export async function GET(req: Request){
             },
         },
     });
+    console.log("foundData", foundData);
     return NextResponse.json(foundData);
 }

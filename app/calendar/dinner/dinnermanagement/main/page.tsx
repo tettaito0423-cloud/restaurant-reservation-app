@@ -61,6 +61,7 @@ export default function Home() {
       const [reservations, setReservations] = useState<Reservation[]>([]);
       const getAllReservation = async ()=> {
             const reservationData = await fetchReservation(date);
+            console.log("reservationData", reservationData)
             const formattedReservations: Reservation[] = reservationData.map((reservation:any) => ({
                   id: reservation.reservation.id,
                   roomNumber: reservation.reservation.roomNumber,

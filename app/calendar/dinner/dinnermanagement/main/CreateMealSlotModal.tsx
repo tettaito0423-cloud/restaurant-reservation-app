@@ -4,6 +4,7 @@ import styles from '../../../../Modal.module.css';
 import { useState, useEffect } from 'react';
 import {fetchSchedule, MealData} from '../../../../../lib/getTimetable'
 import { padStart } from '@fullcalendar/core/internal';
+import { ST } from 'next/dist/shared/lib/utils';
 
 type Props = {
     date: string;
@@ -22,50 +23,41 @@ export default function Modal({
   const [firstDinnerSlot, setFirstDinnerSlot] = useState("");
   const [secondDinnerSlot, setSecondDinnerSlot] = useState("");
   const [thirdDinnerSlot, setThirdDinnerSlot] = useState("");
-  const halfFirstSlot = "18:15";
+  const halfCourseFirstSlot = "18:15";
 
   const [firstBreakfastSlot, setFirstBreakfastSlot] = useState("");
   const [secondBreakfastSlot, setSecondBreakfastSlot] = useState("");
-  const [thirdBreakfastSlot, setThirdBreakfastSlot] = useState("");
-  const [fourthBreakfastSlot, setFourthBreakfastSlot] = useState("");
-  const [fifthBreakfastSlot, setFifthBreakfastSlot] = useState("");
-  const [sixthBreakfastSlot, setSixthBreakfastSlot] = useState("");
-  const [seventhBreakfastSlot, setSeventhBreakfastSlot] = useState("");
+  const [breakfastTimeSlots, setBreakfastTimeSlots] = useState<String[]>([])
 
 
-  const createBreakfastSche = (breakfastSlot: string) => {
-    const [hour, minute] = breakfastSlot.split(":").map(Number);
-    const date = new Date();
-    date.setHours(hour, minute + 15, 0, 0);
-    return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  const getBreakfastSlots = (startTime: string, endTime: string, interval = 15) => {
+    const toMinutes = (hhmm: string) => {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    };
+
+    const start = toMinutes(startTime);
+    const end = toMinutes(endTime);
+
+    const breakfastSlots = [];
+    for (let current = start; current <= end; current += interval) {
+      const h = String(Math.floor(current / 60)).padStart(2, "0");
+      const m = String(current % 60).padStart(2, "0");
+      breakfastSlots.push(`${h}:${m}`);
+    }
+    return breakfastSlots
   }
+  useEffect(() => {
+    const breakfastSlots = getBreakfastSlots(firstBreakfastSlot, secondBreakfastSlot)
+    setBreakfastTimeSlots(breakfastSlots)
+    console.log("breakfastTimeSlots", breakfastTimeSlots)
+  }, [firstBreakfastSlot, secondBreakfastSlot]);
 
-  const handleBreakfastSlotChange = (value: string) => {
-    setFirstBreakfastSlot(value);
-
-    const second = createBreakfastSche(value);
-    setSecondBreakfastSlot(second);
-
-    const third = createBreakfastSche(second);
-    setThirdBreakfastSlot(third);
-
-    const fourth = createBreakfastSche(third);
-    setFourthBreakfastSlot(fourth);
-
-    const fifth = createBreakfastSche(fourth);
-    setFifthBreakfastSlot(fifth);
-
-    const sixth = createBreakfastSche(fifth);
-    setSixthBreakfastSlot(sixth);
-
-    const seventh = createBreakfastSche(sixth);
-    setSeventhBreakfastSlot(seventh);
-  };
 
 
   const handleSave = async () => {
-    const dinnerSlots:string[] = [firstDinnerSlot, halfFirstSlot, secondDinnerSlot, thirdDinnerSlot].filter(Boolean);
-    const breakfastSlots: string[] = [firstBreakfastSlot, secondBreakfastSlot, thirdBreakfastSlot, fourthBreakfastSlot, fifthBreakfastSlot, sixthBreakfastSlot, seventhBreakfastSlot];
+    const dinnerSlots:string[] = [firstDinnerSlot, halfCourseFirstSlot, secondDinnerSlot, thirdDinnerSlot].filter(Boolean);
+    const breakfastSlots = breakfastTimeSlots;
 
     await fetch('/api/save', {
       method: 'POST',
@@ -81,6 +73,8 @@ export default function Modal({
     getSchedule()
     onClose();
   };
+
+  
 
   
   return (
@@ -107,13 +101,18 @@ export default function Modal({
           <div>
             <input
               type="time"
+              step={300}
+              min="00:00"
               value={firstDinnerSlot}
               onChange={(e)=>{
                 setFirstDinnerSlot(e.target.value)
+                console.log("firstDinnerSlot", firstDinnerSlot)
               }}
             />
             <input
               type="time"
+              step={300}
+              min="00:00"
               value={secondDinnerSlot}
               onChange={(e)=>
                 setSecondDinnerSlot(e.target.value)
@@ -126,6 +125,7 @@ export default function Modal({
           <div>
             <input
               type="time"
+              step={300}
               value={firstDinnerSlot}
               onChange={(e)=> {
                 setFirstDinnerSlot(e.target.value)
@@ -133,6 +133,7 @@ export default function Modal({
             />
             <input
               type="time"
+              step={300}
               value={secondDinnerSlot}
               onChange={(e)=> 
                 setSecondDinnerSlot(e.target.value)
@@ -151,11 +152,24 @@ export default function Modal({
 
         <div>朝食</div>
           <div>
+            <label htmlFor="">第一部</label>
             <input 
               type="time" 
+              step={900}
               value = {firstBreakfastSlot}
               onChange={(e) => 
-                handleBreakfastSlotChange(e.target.value)
+                setFirstBreakfastSlot(e.target.value)
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="">最終部</label>
+            <input 
+              type="time" 
+              step={900}
+              value = {secondBreakfastSlot}
+              onChange={(e) => 
+                setSecondBreakfastSlot(e.target.value)
               }
             />
           </div>

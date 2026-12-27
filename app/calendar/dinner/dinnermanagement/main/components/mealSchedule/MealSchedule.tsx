@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import {fetchSchedule, MealData} from '../../../../../../../lib/getTimetable'
 import DateSelecter from './DateSelecter';
 import DinnerSelecter from './DinnerSelecter';
+import breakfastSelecter from './breakfastSelecter'
 import { Stays } from '../../page';
-import { MealSlot } from '../ReservationModal';
+import { DinnerSlot } from '../ReservationModal';
+import { BreakfastSlot } from '../ReservationModal';
 
 type Props = {
     mode: "create" | "detail";
@@ -12,9 +14,13 @@ type Props = {
     checkout: string;
     label: string;
     stays?: Stays[];
-    selectedDinnerSlots: MealSlot[];
+    selectedDinnerSlots: DinnerSlot[];
     setSelectedDinnerSlots: React.Dispatch<
-        React.SetStateAction<MealSlot[]>
+        React.SetStateAction<DinnerSlot[]>
+    >;
+    selectedBreakfastSlots: BreakfastSlot[];
+    setSelectedBreakfastSlots: React.Dispatch<
+        React.SetStateAction<BreakfastSlot[]>
     >;
 };
 
@@ -31,6 +37,8 @@ export default function MealSchedule({
     stays,
     selectedDinnerSlots,
     setSelectedDinnerSlots,
+    selectedBreakfastSlots,
+    setSelectedBreakfastSlots,
 }: Props) {
     const [courseType, setCourseType] = useState<CourseType>("FULL");
 
@@ -84,6 +92,19 @@ export default function MealSchedule({
         ]);
     }
 
+    const saveBreakfastSlot = (date: string, breakfastSlotId: number | null) => {
+        setSelectedBreakfastSlots((prev) => [
+            ...prev.filter((selectedBreakfastSlot) =>
+                selectedBreakfastSlot.date !== date
+            ),{
+                date: date,
+                breakfast: {
+                    breakfastSlotId: breakfastSlotId,
+                },
+            },
+        ]);
+    }
+
     
 
     useEffect(() => {
@@ -113,6 +134,7 @@ export default function MealSchedule({
                 onChangeCourseType = {(value) => setCourseType(value)}
                 saveDinnerSlot = {saveDinnerSlot}
             />
+            
         </div>
     )
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { CourseType } from "@prisma/client";
 import { discoverValidationDepths } from "next/dist/server/app-render/instant-validation/instant-validation";
 import { Stays } from "../../page";
-import { MealSlot } from "../ReservationModal";
+import { DinnerSlot } from "../ReservationModal";
 import { MealData } from "@/lib/getTimetable";
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 
     mealData: MealData[];
 
-    selectedDinnerSlots: MealSlot[];
+    selectedDinnerSlots: DinnerSlot[];
 
     onChangeCourseType?: (value: CourseType) => void;
     saveDinnerSlot?: (date: string ,courseType: CourseType, dinnerSlotId: number | null) => void;

@@ -16,11 +16,27 @@ type Props = {
     onClose: ()=> void;
 };
 
-export type MealSlot = {
+export type DinnerSlot = {
     date: string,
     dinner: {
         courseType?: CourseType,
         dinnerSlotId?: number | null,
+    },
+}
+export type BreakfastSlot = {
+    date: string,
+    breakfast: {
+        breakfastSlotId: number | null,
+    },
+}
+export type MealSlot = {
+    date: string,
+    dinner: {
+        courseType?: CourseType,
+        dinnerSlotId?:number | null,
+    },
+    breakfast: {
+        breakfastId: number | null,
     },
 }
 
@@ -39,7 +55,8 @@ export default function ReservationModal({
     const [checkout, setCheckout] = useState(reservation?.checkout ?? `${new Date(date).getFullYear()}-${new Date(date).getMonth() + 1}-${new Date(date).getDate() + 1}`);
     const [dietaryRestrictions, setDietaryRestrictions] = useState(reservation?.dietaryRestrictions ?? "");
     const [comment, setComment] = useState(reservation?.comment ?? "");
-    const [selectedDinnerSlots, setSelectedDinnerSlots] = useState<MealSlot[]>([]);
+    const [selectedDinnerSlots, setSelectedDinnerSlots] = useState<DinnerSlot[]>([]);
+    const [selectedBreakfastSlots, setSelectedBreakfastSlots] = useState<BreakfastSlot[]>([])
 
 
     const handleSave = async ()=>{
@@ -164,6 +181,9 @@ export default function ReservationModal({
                     stays = {reservation?.stays}
                     selectedDinnerSlots={selectedDinnerSlots}
                     setSelectedDinnerSlots = {setSelectedDinnerSlots}
+                    selectedBreakfastSlots={selectedBreakfastSlots}
+                    setSelectedBreakfastSlots = {setSelectedBreakfastSlots}
+
                 />
             </div>
             <footer>
