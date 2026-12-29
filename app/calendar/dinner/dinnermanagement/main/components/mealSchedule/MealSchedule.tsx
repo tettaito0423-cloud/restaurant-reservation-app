@@ -73,6 +73,7 @@ export default function MealSchedule({
     const getSchedule = async () => {
         const fromTo = [checkin, checkout]
         const schedule = await fetchSchedule(fromTo);
+        console.log("schedule", schedule)
         setMealData(schedule);
     };
 
@@ -134,7 +135,12 @@ export default function MealSchedule({
                 onChangeCourseType = {(value) => setCourseType(value)}
                 saveDinnerSlot = {saveDinnerSlot}
             />
-            
+            <BreakfastSelecter
+                mode = {mode}
+                stays = {stays}
+                selectedDate = {selectedDate}
+                mealData = {mealData}
+            />
         </div>
     )
 }

@@ -65,6 +65,9 @@ export async function GET(req: Request){
   const { searchParams } = new URL(req.url);
   const datesParams = searchParams.get("dates");
   const dates = datesParams ? datesParams.split(","): [];
+  console.log("datesParams:", datesParams);
+  console.log("dates:", dates);
+  console.log("dates.length:", dates.length);
   const startDate = 0; 
   const endDate = 1;
   const japanTime = new Intl.DateTimeFormat("ja-JP", {
@@ -80,6 +83,8 @@ export async function GET(req: Request){
     return japanTime.format(date);
   };
 
+  
+
 
   if(dates.length === 0){
 
@@ -90,14 +95,21 @@ export async function GET(req: Request){
     const start = new Date(dates[startDate]);
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
+    const breakfastStart = start.getDate() + 1;
+    console.log("breakfastStart", breakfastStart);
+    const breakfastEnd = end.getDate() + 1;
     const foundData = await prisma.dinnerSlot.findMany({
       where: {
         dinnerStartAt: {
           gte: start,
           lt: end
+        },
+        breakfast: {
+          gte: breakfastStart,
+          lt: breakfastEnd
         }
       }
-    })
+    });
     const groupedData = Object.groupBy(foundData, (data) => 
       formatJapanTime(data.dinnerStartAt).split(" ")[0]
     );
@@ -113,7 +125,11 @@ export async function GET(req: Request){
         dinnerSlots: data.dinnerSlots.map((item: any) => ({
           dinnerSlotId: item.id,
           dinnerStartAt: formatJapanTime(item.dinnerStartAt),
-        }))
+        })),
+        /*breakfastSlot: data.breakfastSlots.map((item: any) => ({
+          breakfastSlot: item.id,
+          breakfastStartAt: formatJapanTime(item.breakfastStartAt),
+        }))*/
       }
     })
     return NextResponse.json(result);
@@ -143,7 +159,11 @@ export async function GET(req: Request){
         dinnerSlots: data.dinnerSlots.map((item: any) => ({
           dinnerSlotId: item.id,
           dinnerStartAt: formatJapanTime(item.dinnerStartAt),
-        }))
+        })),
+        /*breakfastSlot: data.breakfastSlots.map((item: any) => ({
+          breakfastSlot: item.id,
+          breakfastStartAt: formatJapanTime(item.breakfastStartAt),
+        }))*/
       }
     });
     return NextResponse.json(result);

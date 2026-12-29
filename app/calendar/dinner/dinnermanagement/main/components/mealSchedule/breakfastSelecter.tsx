@@ -7,28 +7,16 @@ import { MealData } from "@/lib/getTimetable";
 
 type Props = {
     mode: "create" | "detail";
-    courseType: CourseType;
     selectedDate: string;
-
     stays?: Stays[];
-
     mealData: MealData[];
-
-    selectedDinnerSlots: DinnerSlot[];
-
-    onChangeCourseType?: (value: CourseType) => void;
-    saveDinnerSlot?: (date: string ,courseType: CourseType, dinnerSlotId: number | null) => void;
 };
 
 export default function breakfastSelecter({
     mode,
     stays,
-    mealData,
-    courseType,
     selectedDate,
-    selectedDinnerSlots,
-    onChangeCourseType,
-    saveDinnerSlot,
+    mealData
 }: Props) {
     return(
         <div>
