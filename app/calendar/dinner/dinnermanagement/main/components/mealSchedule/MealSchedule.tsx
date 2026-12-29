@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {fetchSchedule, MealData} from '../../../../../../../lib/getTimetable'
 import DateSelecter from './DateSelecter';
 import DinnerSelecter from './DinnerSelecter';
-import breakfastSelecter from './breakfastSelecter'
+import BreakfastSelecter from './BreakfastSelecter'
 import { Stays } from '../../page';
 import { DinnerSlot } from '../ReservationModal';
 import { BreakfastSlot } from '../ReservationModal';
