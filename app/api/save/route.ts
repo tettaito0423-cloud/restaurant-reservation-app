@@ -65,9 +65,6 @@ export async function GET(req: Request){
   const { searchParams } = new URL(req.url);
   const datesParams = searchParams.get("dates");
   const dates = datesParams ? datesParams.split(","): [];
-  console.log("datesParams:", datesParams);
-  console.log("dates:", dates);
-  console.log("dates.length:", dates.length);
   const startDate = 0; 
   const endDate = 1;
   const japanTime = new Intl.DateTimeFormat("ja-JP", {
@@ -82,35 +79,39 @@ export async function GET(req: Request){
   const formatJapanTime = (date: Date) => {
     return japanTime.format(date);
   };
-
-  
+  const start = new Date(dates[startDate]);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  console.log("start", start)
+  console.log("end", end)
+  const breakfastStart = new Date(start);
+  breakfastStart.setDate(breakfastStart.getDate() + 1);
+  const breakfastEnd = new Date(end);
+  breakfastEnd.setDate(breakfastEnd.getDate() + 1);
+  console.log("breakfastStart", breakfastStart)
+  console.log("breakfastEnd", breakfastEnd)
 
 
   if(dates.length === 0){
-
     return NextResponse.json([]);
-
   } else if (dates.length === 1) {
-
-    const start = new Date(dates[startDate]);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-    const breakfastStart = start.getDate() + 1;
-    console.log("breakfastStart", breakfastStart);
-    const breakfastEnd = end.getDate() + 1;
-    const foundData = await prisma.dinnerSlot.findMany({
+    const foundDinnerData = await prisma.dinnerSlot.findMany({
       where: {
         dinnerStartAt: {
           gte: start,
           lt: end
-        },
-        breakfast: {
-          gte: breakfastStart,
-          lt: breakfastEnd
         }
       }
     });
-    const groupedData = Object.groupBy(foundData, (data) => 
+    const foundBreakfastData = await prisma.breakfastSlot.findMany({
+      where: {
+        breakfastStartAt: {
+          gte: start,
+          lte: end
+        }
+      }
+    });
+    const groupedData = Object.groupBy(foundDinnerData, (data) => 
       formatJapanTime(data.dinnerStartAt).split(" ")[0]
     );
     const moldedData = Object.entries(groupedData ?? {}).map(
@@ -125,18 +126,12 @@ export async function GET(req: Request){
         dinnerSlots: data.dinnerSlots.map((item: any) => ({
           dinnerSlotId: item.id,
           dinnerStartAt: formatJapanTime(item.dinnerStartAt),
-        })),
-        /*breakfastSlot: data.breakfastSlots.map((item: any) => ({
-          breakfastSlot: item.id,
-          breakfastStartAt: formatJapanTime(item.breakfastStartAt),
-        }))*/
+        }))
       }
     })
     return NextResponse.json(result);
-
   } else {
-
-    const foundData = await prisma.dinnerSlot.findMany({
+    const foundDinnerData = await prisma.dinnerSlot.findMany({
       where: {
         dinnerStartAt: {
           gte: new Date(dates[startDate]),
@@ -144,7 +139,17 @@ export async function GET(req: Request){
         },
       },
     });
-    const groupedData = Object.groupBy(foundData, (data) => 
+    const foundBreakfastData = await prisma.breakfastSlot.findMany({
+      where: {
+        breakfastStartAt: {
+          gte: start,
+          lte: end
+        }
+      }
+    });
+    console.log("foundDinnerData", foundDinnerData)
+    console.log("foundBreakfastData", foundBreakfastData)
+    const groupedData = Object.groupBy(foundDinnerData, (data) => 
       formatJapanTime(data.dinnerStartAt).split(" ")[0]
     );
     const moldedData = Object.entries(groupedData ?? {}).map(
@@ -160,10 +165,6 @@ export async function GET(req: Request){
           dinnerSlotId: item.id,
           dinnerStartAt: formatJapanTime(item.dinnerStartAt),
         })),
-        /*breakfastSlot: data.breakfastSlots.map((item: any) => ({
-          breakfastSlot: item.id,
-          breakfastStartAt: formatJapanTime(item.breakfastStartAt),
-        }))*/
       }
     });
     return NextResponse.json(result);
